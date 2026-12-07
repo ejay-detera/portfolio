@@ -57,9 +57,12 @@ export default function Skills() {
   }, []);
 
   useEffect(() => {
-    updateBounds();
+    const rafId = requestAnimationFrame(() => updateBounds());
     window.addEventListener("resize", updateBounds);
-    return () => window.removeEventListener("resize", updateBounds);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", updateBounds);
+    };
   }, [updateBounds]);
 
   // Animate track position and card contents whenever currentIndex changes

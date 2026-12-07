@@ -1,0 +1,16 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Platform / build outputs
+.vercel
+portfolio-web/.next
+portfolio-web/out
+*.tsbuildinfo
+
+# OS / temp
+.DS_Store
+Thumbs.db
