@@ -3,9 +3,9 @@
 import { motion } from "motion/react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import Projects from "./components/Projects";
 import About from "./components/About";
 import Skills from "./components/Skills";
-import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Certificates from "./components/Certificates";
 import Footer from "./components/Footer";
@@ -22,9 +22,9 @@ export default function Home() {
 
       <main className="flex-grow">
         <Hero />
+        <Projects />
         <About />
         <Skills />
-        <Projects />
         <Experience />
         <Certificates />
       </main>

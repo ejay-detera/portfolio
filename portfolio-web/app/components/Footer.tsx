@@ -8,6 +8,7 @@ import { z } from "zod";
 import { AnimatePresence, motion } from "motion/react";
 import { Mail, Copy, Check } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
+import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const contactSchema = z.object({
@@ -87,42 +88,42 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="min-h-screen flex flex-col justify-between bg-[var(--bg)] border-b border-[var(--line)]"
+      className="flex flex-col justify-between bg-[var(--bg)]"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-6 flex-1 flex flex-col justify-center space-y-8">
-        
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 pb-8 space-y-12">
         {/* Eyebrow */}
         <div>
           <span className="text-eyebrow text-[var(--accent)]">/ CONTACT</span>
         </div>
 
         {/* 2-Column Split: Direct Contact vs Inquiry Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
-          {/* Left: Direct Contact Information */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left: Direct Contact Info */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
               <h2 className="text-h2 text-[var(--text)] tracking-tight">
                 Let&apos;s build something dependable.
               </h2>
-              <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
-                Available for full-stack engineering roles, internships, and technical contracts. Tell me about your team or project.
+              <div className="w-12 h-[3px] bg-[var(--accent)]" />
+              <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed pt-1">
+                Available for full-stack engineering roles, internships, and technical contracts.
+                Tell me about your team or system goals.
               </p>
             </div>
 
             {/* Direct Email Box with One-Click Copy */}
-            <div className="space-y-2 border-t border-[var(--line)] pt-4">
-              <span className="text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]">
-                Email
+            <div className="space-y-2 border-t border-dashed border-[var(--line)] pt-5">
+              <span className="text-xs uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]">
+                Direct Email
               </span>
-              <div className="flex items-center justify-between gap-3 p-2.5 bg-[var(--bg-sunken)] border border-[var(--line)]">
+              <div className="flex items-center justify-between gap-3 p-3 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)]">
                 <span className="text-xs sm:text-sm text-[var(--text)] select-all truncate">
                   {emailAddress}
                 </span>
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-wider uppercase bg-[var(--bg-raised)] hover:bg-[var(--line)] text-[var(--text)] border border-[var(--line)] transition-colors cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase bg-[var(--bg-raised)] hover:border-[var(--accent)] text-[var(--text)] border border-dashed border-[var(--line-strong)] transition-colors cursor-pointer shrink-0"
                 >
                   {copied ? (
                     <>
@@ -139,43 +140,48 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Social Links */}
-            <div className="space-y-2 border-t border-[var(--line)] pt-4">
-              <span className="text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]">
+            {/* Profiles */}
+            <div className="space-y-2.5 border-t border-dashed border-[var(--line)] pt-5">
+              <span className="text-xs uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]">
                 Profiles
               </span>
-              <div className="flex items-center gap-6 pt-1">
+              <div className="flex flex-wrap items-center gap-6 pt-1">
                 <a
                   href="https://github.com/ejay-detera"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                  className="group inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
                 >
                   <GithubIcon className="w-4 h-4" />
-                  <span>GitHub ↗</span>
+                  <KineticText>GitHub</KineticText>
+                  <KineticArrow />
                 </a>
                 <a
                   href="https://www.linkedin.com/in/e-jay-detera-56221532b/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                  className="group inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
                 >
                   <LinkedinIcon className="w-4 h-4" />
-                  <span>LinkedIn ↗</span>
+                  <KineticText>LinkedIn</KineticText>
+                  <KineticArrow />
                 </a>
                 <a
                   href={`mailto:${emailAddress}`}
-                  className="inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                  className="group inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>Mail Client ↗</span>
+                  <KineticText>Mail Client</KineticText>
+                  <KineticArrow />
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Right: Inquiry Form with Compact Form Fields to Fit Screen */}
-          <div className="lg:col-span-7 bg-[var(--bg-raised)] border border-[var(--line)] p-5 sm:p-7">
+          {/* Right: Dashed Inquiry Form */}
+          <div className="group relative lg:col-span-7 bg-[var(--bg-raised)] border border-dashed border-[var(--line-strong)] p-5 sm:p-7">
+            <CornerTicks />
+
             <AnimatePresence mode="wait">
               {isSuccess ? (
                 <motion.div
@@ -183,7 +189,7 @@ export default function Footer() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="space-y-3 py-6 text-center"
+                  className="space-y-3 py-8 text-center"
                 >
                   <div className="w-10 h-10 rounded-full bg-[var(--accent)] text-[var(--on-accent)] mx-auto flex items-center justify-center">
                     <Check className="w-5 h-5" />
@@ -192,12 +198,13 @@ export default function Footer() {
                     Inquiry received
                   </h3>
                   <p className="text-xs sm:text-sm text-[var(--text-body)] max-w-[42ch] mx-auto">
-                    Thank you for reaching out. I&apos;ll review the details and get back to you shortly.
+                    Thank you for reaching out. I&apos;ll review the details and get back to you
+                    shortly.
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsSuccess(false)}
-                    className="inline-block mt-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)] hover:underline cursor-pointer"
+                    className="inline-block mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     Send another inquiry
                   </button>
@@ -206,7 +213,7 @@ export default function Footer() {
                 <motion.form
                   key="form"
                   onSubmit={handleSubmit(onSubmit)}
-                  className="space-y-3.5"
+                  className="space-y-4"
                   noValidate
                 >
                   <input
@@ -218,17 +225,16 @@ export default function Footer() {
                   />
 
                   {serverError && (
-                    <div className="p-2.5 bg-[var(--danger)]/15 border border-[var(--danger)] text-xs text-[var(--text)]">
+                    <div className="p-2.5 bg-[var(--danger)]/15 border border-dashed border-[var(--danger)] text-xs text-[var(--text)]">
                       {serverError}
                     </div>
                   )}
 
-                  {/* Name & Email 2-Column Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="form-name"
-                        className="block text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]"
+                        className="block text-[11px] uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]"
                       >
                         Name *
                       </label>
@@ -237,19 +243,17 @@ export default function Footer() {
                         type="text"
                         {...register("name")}
                         placeholder="Jane Doe"
-                        className="w-full h-10 px-3.5 bg-[var(--bg-sunken)] border border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
+                        className="w-full h-11 px-3.5 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
                       />
                       {errors.name && (
-                        <p className="text-[11px] text-[var(--danger)] pt-0.5">
-                          {errors.name.message}
-                        </p>
+                        <p className="text-[11px] text-[var(--danger)]">{errors.name.message}</p>
                       )}
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="form-email"
-                        className="block text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]"
+                        className="block text-[11px] uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]"
                       >
                         Email *
                       </label>
@@ -258,28 +262,25 @@ export default function Footer() {
                         type="email"
                         {...register("email")}
                         placeholder="jane@company.com"
-                        className="w-full h-10 px-3.5 bg-[var(--bg-sunken)] border border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
+                        className="w-full h-11 px-3.5 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
                       />
                       {errors.email && (
-                        <p className="text-[11px] text-[var(--danger)] pt-0.5">
-                          {errors.email.message}
-                        </p>
+                        <p className="text-[11px] text-[var(--danger)]">{errors.email.message}</p>
                       )}
                     </div>
                   </div>
 
-                  {/* Project Type */}
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="form-projectType"
-                      className="block text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]"
+                      className="block text-[11px] uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]"
                     >
                       Project Type *
                     </label>
                     <select
                       id="form-projectType"
                       {...register("projectType")}
-                      className="w-full h-10 px-3 bg-[var(--bg-sunken)] border border-[var(--line)] text-xs sm:text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+                      className="w-full h-11 px-3 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
                     >
                       <option value="Web app">Web application</option>
                       <option value="Mobile app">Mobile application</option>
@@ -289,12 +290,11 @@ export default function Footer() {
                     </select>
                   </div>
 
-                  {/* Budget & Timeline (Optional Grid) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="space-y-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="form-budget"
-                        className="block text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]"
+                        className="block text-[11px] uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]"
                       >
                         Budget Range (optional)
                       </label>
@@ -303,13 +303,13 @@ export default function Footer() {
                         type="text"
                         {...register("budget")}
                         placeholder="e.g. $1,000 – $3,000"
-                        className="w-full h-10 px-3.5 bg-[var(--bg-sunken)] border border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
+                        className="w-full h-11 px-3.5 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="form-timeline"
-                        className="block text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]"
+                        className="block text-[11px] uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]"
                       >
                         Timeline (optional)
                       </label>
@@ -318,16 +318,15 @@ export default function Footer() {
                         type="text"
                         {...register("timeline")}
                         placeholder="e.g. 1–2 months"
-                        className="w-full h-10 px-3.5 bg-[var(--bg-sunken)] border border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
+                        className="w-full h-11 px-3.5 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   </div>
 
-                  {/* Project Details */}
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="form-message"
-                      className="block text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]"
+                      className="block text-[11px] uppercase font-semibold tracking-[0.14em] text-[var(--text-muted)]"
                     >
                       Project Details * (min 30 characters)
                     </label>
@@ -335,29 +334,26 @@ export default function Footer() {
                       id="form-message"
                       rows={3}
                       {...register("message")}
-                      placeholder="Tell me about the problem, the tech stack expectations, and the intended timeline..."
-                      className="w-full p-3 bg-[var(--bg-sunken)] border border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] resize-none"
+                      placeholder="Tell me about the problem, stack expectations, and timeline..."
+                      className="w-full p-3.5 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] resize-none"
                     />
                     {errors.message && (
-                      <p className="text-[11px] text-[var(--danger)] pt-0.5">
-                        {errors.message.message}
-                      </p>
+                      <p className="text-[11px] text-[var(--danger)]">{errors.message.message}</p>
                     )}
                   </div>
 
-                  {/* Submit Button */}
                   <div className="pt-1">
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full h-11 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-press)] text-[var(--on-accent)] text-xs font-semibold tracking-wider uppercase flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                      className="group w-full h-12 bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-press)] text-[var(--on-accent)] text-xs font-semibold tracking-[0.14em] uppercase flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {isSubmitting ? (
-                        <span>Sending...</span>
+                        <span>Sending…</span>
                       ) : (
                         <>
-                          <span>Send inquiry</span>
-                          <span>→</span>
+                          <KineticText>Send Inquiry</KineticText>
+                          <KineticArrow glyph="→" />
                         </>
                       )}
                     </button>
@@ -366,33 +362,56 @@ export default function Footer() {
               )}
             </AnimatePresence>
           </div>
-
         </div>
 
-        {/* Bottom Colophon Bar */}
-        <div className="pt-6 border-t border-[var(--line)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-3">
+        {/* ex8.tech-style 3-Zone Bottom Colophon */}
+        <div className="pt-8 border-t border-dashed border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-4 items-center text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => scrollTo("#projects")}
+              className="hover:text-[var(--accent)] underline underline-offset-4 cursor-pointer"
+            >
+              My Work
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo("#about")}
+              className="hover:text-[var(--accent)] underline underline-offset-4 cursor-pointer"
+            >
+              About
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo("#experience")}
+              className="hover:text-[var(--accent)] underline underline-offset-4 cursor-pointer"
+            >
+              Experience
+            </button>
+          </div>
+
+          <div className="flex items-center sm:justify-center gap-2.5 text-[var(--text-faint)]">
             <Image
               src="/EJ-LOGO.png"
               alt="E-jay Detera Logo"
-              width={16}
-              height={16}
-              className="w-4 h-auto object-contain"
+              width={14}
+              height={14}
+              className="w-3.5 h-auto object-contain"
             />
-            <span>
-              © {new Date().getFullYear()} E-jay P. Detera · PUP QC BSIT
-            </span>
+            <span>© {new Date().getFullYear()} E-JAY P. DETERA</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => scrollTo("#home")}
-            className="text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
-          >
-            Back to top ↑
-          </button>
+          <div className="flex items-center sm:justify-end">
+            <button
+              type="button"
+              onClick={() => scrollTo("#home")}
+              className="group inline-flex items-center gap-1.5 font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              <KineticText>Back to top</KineticText>
+              <span>↑</span>
+            </button>
+          </div>
         </div>
-
       </div>
     </footer>
   );
