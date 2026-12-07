@@ -3,31 +3,42 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Mail, FileText } from "lucide-react";
+import {
+  Home,
+  Briefcase,
+  LayoutGrid,
+  User,
+  Cpu,
+  GitBranch,
+  Award,
+  Mail,
+  FileText,
+  Menu,
+  X,
+} from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { KineticText, KineticArrow } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { useResumeViewer } from "./ResumeDrawer";
-import { ease, dur } from "../lib/motion";
+import { ease, dur, spring } from "../lib/motion";
 
 export const NAV_SECTIONS = [
-  { id: "home", code: "01", label: "HERO", name: "Home", summary: "Interactive 3D CRT & overview" },
-  { id: "projects", code: "02", label: "MY WORK", name: "My Work", summary: "8 shipped systems & architecture" },
-  { id: "about", code: "03", label: "ABOUT", name: "About Me", summary: "Background, metrics & philosophy" },
-  { id: "skills", code: "04", label: "SKILLS", name: "Skills", summary: "Full-stack capability matrix" },
-  { id: "experience", code: "05", label: "EXPERIENCE", name: "Experience", summary: "5 roles & PUP QC BSIT" },
-  { id: "credentials", code: "06", label: "CREDENTIALS", name: "Credentials", summary: "7 verified certifications" },
-  { id: "contact", code: "07", label: "CONTACT", name: "Contact", summary: "Direct email & project inquiry" },
+  { id: "home", code: "01", label: "Home", summary: "Overview & 3D CRT display", icon: Home },
+  { id: "projects", code: "02", label: "My Work", summary: "Featured project spotlight", icon: Briefcase },
+  { id: "systems-index", code: "03", label: "Systems", summary: "All 8 shipped software builds", icon: LayoutGrid },
+  { id: "about", code: "04", label: "About Me", summary: "Background & engineering metrics", icon: User },
+  { id: "skills", code: "05", label: "Skills", summary: "Full-stack capability matrix", icon: Cpu },
+  { id: "experience", code: "06", label: "Experience", summary: "5 roles & PUP QC BSIT", icon: GitBranch },
+  { id: "credentials", code: "07", label: "Credentials", summary: "7 verified certifications", icon: Award },
+  { id: "contact", code: "08", label: "Contact", summary: "Direct email & project inquiry", icon: Mail },
 ] as const;
 
 export default function Navbar() {
   const [activeId, setActiveId] = useState<string>("home");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const progressBarRef = useRef<HTMLDivElement>(null);
+  const floatingDockRef = useRef<HTMLDivElement>(null);
   const mobileProgressBarRef = useRef<HTMLDivElement>(null);
-  const labelStackRef = useRef<HTMLDivElement>(null);
-  const dotsStackRef = useRef<HTMLDivElement>(null);
 
   const { scrollTo, stop, start, subscribeScroll } = useSmoothScroll();
   const { openResume } = useResumeViewer();
@@ -63,7 +74,7 @@ export default function Navbar() {
         }
       },
       {
-        rootMargin: "-18% 0px -35% 0px",
+        rootMargin: "-15% 0px -30% 0px",
         threshold: [0, 0.15, 0.35, 0.6, 0.85],
       }
     );
@@ -72,61 +83,43 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  // Velocity-coupled inertial spring settle on the 68px left rail + progress hairline
+  // Velocity-coupled inertial spring settle on the floating dock
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let rafId: number | null = null;
     let lastTime = 0;
-
-    // Two slightly different spring masses create layered mechanical follow-through:
-    // scrolling down -> lags upward (-y), then dips cleanly below center (+y) and settles at 0.
     let targetLag = 0;
-    let yLabel = 0;
-    let vLabel = 0;
-    let yDots = 0;
-    let vDots = 0;
+    let yDock = 0;
+    let vDock = 0;
 
     const step = (now: number) => {
       const dt = lastTime ? Math.min(0.033, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
 
-      // Decay target impulse rapidly toward center once scroll momentum eases
       targetLag *= Math.pow(0.06, dt);
       if (Math.abs(targetLag) < 0.04) targetLag = 0;
 
-      // Primary spring: underdamped single-overshoot settle (zeta ~ 0.62)
-      const k1 = 190;
-      const c1 = 17.2;
-      const a1 = -k1 * (yLabel - targetLag) - c1 * vLabel;
-      vLabel += a1 * dt;
-      yLabel += vLabel * dt;
+      // Underdamped single-overshoot settle (lags behind scroll, dips past center, settles at rest)
+      const k = 195;
+      const c = 17.6;
+      const a = -k * (yDock - targetLag) - c * vDock;
+      vDock += a * dt;
+      yDock += vDock * dt;
 
-      // Secondary spring (index ticks): slightly lighter/snappier for follow-through
-      const k2 = 235;
-      const c2 = 19.8;
-      const targetDots = targetLag * 0.72;
-      const a2 = -k2 * (yDots - targetDots) - c2 * vDots;
-      vDots += a2 * dt;
-      yDots += vDots * dt;
-
-      if (labelStackRef.current) {
-        labelStackRef.current.style.transform = `translate3d(0, ${yLabel.toFixed(2)}px, 0)`;
-      }
-      if (dotsStackRef.current) {
-        dotsStackRef.current.style.transform = `translate3d(0, ${yDots.toFixed(2)}px, 0)`;
+      if (floatingDockRef.current) {
+        floatingDockRef.current.style.transform = `translate3d(0, ${yDock.toFixed(2)}px, 0)`;
       }
 
       const settled =
         Math.abs(targetLag) < 0.05 &&
-        Math.abs(yLabel) < 0.05 &&
-        Math.abs(vLabel) < 0.05 &&
-        Math.abs(yDots) < 0.05 &&
-        Math.abs(vDots) < 0.05;
+        Math.abs(yDock) < 0.05 &&
+        Math.abs(vDock) < 0.05;
 
       if (settled) {
-        if (labelStackRef.current) labelStackRef.current.style.transform = "translate3d(0, 0, 0)";
-        if (dotsStackRef.current) dotsStackRef.current.style.transform = "translate3d(0, 0, 0)";
+        if (floatingDockRef.current) {
+          floatingDockRef.current.style.transform = "translate3d(0, 0, 0)";
+        }
         rafId = null;
         lastTime = 0;
         return;
@@ -136,17 +129,13 @@ export default function Navbar() {
     };
 
     const unsubscribe = subscribeScroll(({ progress, velocity }) => {
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleY(${Math.max(0.04, progress)})`;
-      }
       if (mobileProgressBarRef.current) {
         mobileProgressBarRef.current.style.transform = `scaleX(${Math.max(0.02, progress)})`;
       }
 
       if (reduced) return;
 
-      // Clamp velocity impulse to ±14px so it feels weighted & controlled, never chaotic
-      const clampedImpulse = Math.max(-14, Math.min(14, -velocity * 0.65));
+      const clampedImpulse = Math.max(-11, Math.min(11, -velocity * 0.55));
       targetLag = clampedImpulse;
 
       if (rafId === null && Math.abs(velocity) > 0.08) {
@@ -161,7 +150,7 @@ export default function Navbar() {
     };
   }, [subscribeScroll]);
 
-  // Pause Lenis and bind Escape when drawer is open
+  // Pause Lenis while Whole Menu Navigation Drawer is open
   useEffect(() => {
     if (drawerOpen) {
       stop();
@@ -176,101 +165,87 @@ export default function Navbar() {
   }, [drawerOpen, stop, start]);
 
   const handleNavClick = (id: string) => {
-    setActiveId(id);
+    const fallbackTarget =
+      id === "systems-index" && !document.getElementById("systems-index")
+        ? "projects"
+        : id;
+    setActiveId(fallbackTarget);
     setDrawerOpen(false);
-    scrollTo(`#${id}`, { offset: 0, duration: 1.15 });
+    // Resume Lenis immediately and scroll smoothly to target
+    start();
+    requestAnimationFrame(() => {
+      scrollTo(`#${fallbackTarget}`, { offset: 0, duration: 1.05 });
+    });
   };
 
   return (
     <>
       {/* ============================================================
-          DESKTOP: Ultra-Slim 68px Fixed Architectural Left Rail (lg+)
+          DESKTOP: Detached Floating Icon Sidebar Dock (lg+)
          ============================================================ */}
       <aside
-        aria-label="Primary architectural rail navigation"
-        className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 w-[68px] flex-col items-center justify-between py-5 bg-[var(--bg)] border-r border-dashed border-[var(--line)] select-none"
+        aria-label="Floating navigation dock"
+        className="hidden lg:flex fixed left-4 xl:left-5 top-1/2 -translate-y-1/2 z-40 select-none"
       >
-        {/* Live Vertical Accent Progress Hairline along right seam */}
         <div
-          aria-hidden="true"
-          className="absolute top-0 right-[-1px] bottom-0 w-[2px] pointer-events-none overflow-hidden"
+          ref={floatingDockRef}
+          className="will-change-transform flex flex-col items-center gap-1.5 w-[54px] py-3 px-1.5 rounded-2xl bg-[var(--bg-sunken)]/95 border border-[var(--line-strong)] shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
         >
-          <div
-            ref={progressBarRef}
-            className="w-full h-full bg-[var(--accent)] origin-top will-change-transform"
-            style={{ transform: "scaleY(0.04)" }}
-          />
-        </div>
-
-        {/* Top: Brand Mark */}
-        <button
-          type="button"
-          onClick={() => handleNavClick("home")}
-          aria-label="Scroll to top — E-jay Detera"
-          className="group relative w-11 h-11 flex items-center justify-center border border-transparent hover:border-dashed hover:border-[var(--line-strong)] transition-colors cursor-pointer"
-        >
-          <Image
-            src="/EJ-LOGO.png"
-            alt="E-jay Detera Logo"
-            width={24}
-            height={24}
-            priority
-            className="w-6 h-auto object-contain transition-transform duration-300 ease-out group-hover:scale-110"
-          />
-        </button>
-
-        {/* Center: Inertial Velocity-Spring Floating Rail Stack */}
-        <div className="flex flex-col items-center gap-6 my-auto">
-          {/* Primary Spring Mass: Rotated Live Section Ticker */}
-          <div
-            ref={labelStackRef}
-            className="will-change-transform flex flex-col items-center gap-2"
+          {/* Top: Brand Mark */}
+          <button
+            type="button"
+            onClick={() => handleNavClick("home")}
+            aria-label="Back to top — E-jay Detera"
+            className="group relative w-9 h-9 rounded-xl flex items-center justify-center hover:bg-[var(--bg-raised)] transition-colors cursor-pointer"
           >
-            <div className="h-28 flex items-center justify-center overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={activeSection.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.22, ease: ease.out }}
-                  className="vertical-rail-label text-[10px] font-semibold tracking-[0.2em] uppercase text-[var(--text-muted)] whitespace-nowrap"
-                >
-                  <span className="text-[var(--accent)] tabular-nums">{activeSection.code}</span>
-                  <span className="mx-1.5 text-[var(--line-strong)]">/</span>
-                  <span className="text-[var(--text)]">{activeSection.label}</span>
-                </motion.span>
-              </AnimatePresence>
-            </div>
-          </div>
+            <Image
+              src="/EJ-LOGO.png"
+              alt="E-jay Detera Logo"
+              width={20}
+              height={20}
+              priority
+              className="w-5 h-auto object-contain transition-transform duration-300 group-hover:scale-110"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-full ml-3 px-2.5 py-1 rounded-md bg-[var(--bg-sunken)] border border-[var(--line-strong)] text-[11px] font-medium text-[var(--text)] whitespace-nowrap opacity-0 -translate-x-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+            >
+              E-jay Detera
+            </span>
+          </button>
 
-          {/* Secondary Spring Mass: Interactive 01-07 Section Ticks */}
-          <nav
-            ref={dotsStackRef}
-            aria-label="Section quick-jump ticks"
-            className="will-change-transform flex flex-col items-center gap-2"
-          >
+          <div className="w-6 h-[1px] bg-[var(--line)] my-0.5" />
+
+          {/* Section Icons */}
+          <nav aria-label="Section quick navigation" className="flex flex-col items-center gap-1">
             {NAV_SECTIONS.map((sec) => {
               const isActive = sec.id === activeId;
+              const Icon = sec.icon;
               return (
                 <button
                   key={sec.id}
                   type="button"
                   onClick={() => handleNavClick(sec.id)}
-                  aria-label={`Jump to ${sec.name}`}
-                  className="group relative flex items-center justify-center w-8 h-3 cursor-pointer"
+                  aria-label={sec.label}
+                  className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                    isActive
+                      ? "text-[var(--on-accent)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-raised)]"
+                  }`}
                 >
-                  <span
-                    className={`block h-[1.5px] transition-all duration-300 ease-out ${
-                      isActive
-                        ? "w-5 bg-[var(--accent)]"
-                        : "w-2.5 bg-[var(--line-strong)] group-hover:w-4 group-hover:bg-[var(--text)]"
-                    }`}
-                  />
-                  {/* Floating Label Tooltip on Hover */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="floating-nav-pill"
+                      transition={spring}
+                      className="absolute inset-0 rounded-xl bg-[var(--accent)]"
+                    />
+                  )}
+                  <Icon className="relative z-10 w-4 h-4 stroke-[1.9]" />
+
+                  {/* Hover Label Tooltip */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-full ml-3 px-2.5 py-1 bg-[var(--bg-sunken)] border border-dashed border-[var(--line-strong)] text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--text)] whitespace-nowrap opacity-0 -translate-x-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+                    className="pointer-events-none absolute left-full ml-3 px-2.5 py-1 rounded-md bg-[var(--bg-sunken)] border border-[var(--line-strong)] text-[11px] font-medium text-[var(--text)] whitespace-nowrap opacity-0 -translate-x-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
                   >
                     <span className="text-[var(--accent)] tabular-nums mr-1.5">{sec.code}</span>
                     {sec.label}
@@ -279,69 +254,44 @@ export default function Navbar() {
               );
             })}
           </nav>
-        </div>
 
-        {/* Bottom: Resume + Drawer Trigger + Social Quick Links */}
-        <div className="flex flex-col items-center gap-3">
+          <div className="w-6 h-[1px] bg-[var(--line)] my-0.5" />
+
+          {/* Utility Actions: Resume Viewer + Whole Menu Toggle */}
           <button
             type="button"
             onClick={openResume}
             aria-label="Open Resume Viewer"
-            className="w-11 py-1.5 border border-dashed border-[var(--line)] hover:border-[var(--accent)] text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer flex items-center justify-center gap-1"
+            className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--highlight)] hover:bg-[var(--bg-raised)] transition-colors cursor-pointer"
           >
-            <FileText className="w-3 h-3" />
-            <span>CV</span>
+            <FileText className="w-4 h-4 stroke-[1.9]" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-full ml-3 px-2.5 py-1 rounded-md bg-[var(--bg-sunken)] border border-[var(--line-strong)] text-[11px] font-medium text-[var(--text)] whitespace-nowrap opacity-0 -translate-x-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+            >
+              Resume / CV
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setDrawerOpen((prev) => !prev)}
             aria-expanded={drawerOpen}
-            aria-label={drawerOpen ? "Close navigation drawer" : "Open navigation drawer"}
-            className="group flex flex-col items-center justify-center w-11 h-12 gap-1.5 border border-dashed border-[var(--line)] hover:border-[var(--accent)] bg-[var(--bg-sunken)] transition-colors cursor-pointer"
+            aria-label={drawerOpen ? "Close full menu" : "Open full menu"}
+            className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+              drawerOpen
+                ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                : "text-[var(--text)] bg-[var(--bg-raised)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+            }`}
           >
+            {drawerOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             <span
-              className={`w-4 h-[1.5px] bg-[var(--text)] transition-transform duration-200 ${
-                drawerOpen ? "rotate-45 translate-y-[4px]" : "group-hover:w-5"
-              }`}
-            />
-            <span
-              className={`w-4 h-[1.5px] bg-[var(--accent)] transition-transform duration-200 ${
-                drawerOpen ? "-rotate-45 -translate-y-[3.5px] bg-[var(--text)]" : ""
-              }`}
-            />
-            <span className="text-[8px] font-semibold tracking-[0.16em] text-[var(--text-muted)] group-hover:text-[var(--text)] mt-0.5">
-              {drawerOpen ? "ESC" : "MENU"}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-full ml-3 px-2.5 py-1 rounded-md bg-[var(--bg-sunken)] border border-[var(--line-strong)] text-[11px] font-medium text-[var(--text)] whitespace-nowrap opacity-0 -translate-x-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+            >
+              Full Menu
             </span>
           </button>
-
-          <div className="flex flex-col items-center gap-2 pt-2 border-t border-dashed border-[var(--line)]">
-            <a
-              href="https://github.com/ejay-detera"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile"
-              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
-            >
-              <GithubIcon className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/e-jay-detera-56221532b/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile"
-              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
-            >
-              <LinkedinIcon className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="mailto:edetera41@gmail.com"
-              aria-label="Send Email"
-              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5" />
-            </a>
-          </div>
         </div>
       </aside>
 
@@ -379,49 +329,45 @@ export default function Navbar() {
             </span>
           </button>
 
-          <div className="flex items-center gap-4">
-            <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--text-muted)] tabular-nums">
-              <span className="text-[var(--accent)]">{activeSection.code}</span> / {activeSection.label}
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline text-xs font-medium text-[var(--text-muted)] tabular-nums">
+              <span className="text-[var(--accent)]">{activeSection.code}</span> · {activeSection.label}
             </span>
+            <button
+              type="button"
+              onClick={openResume}
+              aria-label="Open Resume Viewer"
+              className="px-2.5 py-2 border border-dashed border-[var(--line-strong)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text)] hover:border-[var(--accent)] cursor-pointer"
+            >
+              CV
+            </button>
             <button
               type="button"
               onClick={() => setDrawerOpen((prev) => !prev)}
               aria-expanded={drawerOpen}
-              aria-label="Toggle navigation menu"
-              className="flex items-center gap-2 px-3 py-2 border border-dashed border-[var(--line-strong)] text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--text)] hover:border-[var(--accent)] cursor-pointer"
+              aria-label="Toggle full navigation menu"
+              className="inline-flex items-center gap-2 px-3 py-2 border border-dashed border-[var(--line-strong)] text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text)] hover:border-[var(--accent)] cursor-pointer"
             >
-              <span>{drawerOpen ? "CLOSE" : "MENU"}</span>
-              <span className="flex flex-col gap-1">
-                <span
-                  className={`w-4 h-[1.5px] bg-[var(--text)] transition-transform duration-200 ${
-                    drawerOpen ? "rotate-45 translate-y-[2.5px]" : ""
-                  }`}
-                />
-                <span
-                  className={`w-4 h-[1.5px] bg-[var(--accent)] transition-transform duration-200 ${
-                    drawerOpen ? "-rotate-45 -translate-y-[3px]" : ""
-                  }`}
-                />
-              </span>
+              {drawerOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              <span>{drawerOpen ? "Close" : "Menu"}</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* ============================================================
-          SLIDE-OUT ARCHITECTURAL NAVIGATION DRAWER
+          WHOLE MENU NAVIGATION OVERLAY (Full Directory)
          ============================================================ */}
       <AnimatePresence>
         {drawerOpen && (
           <>
-            {/* Flat dimmed scrim (no backdrop-filter lag) */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24, ease: ease.out }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 lg:left-[68px] z-40"
+              className="fixed inset-0 z-40"
               style={{ backgroundColor: "var(--scrim)" }}
             />
 
@@ -431,11 +377,11 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: dur.drawer, ease: ease.out }}
-              className="fixed top-0 bottom-0 left-0 lg:left-[68px] z-50 w-full sm:w-[440px] bg-[var(--bg)] border-r border-dashed border-[var(--line-strong)] flex flex-col justify-between overflow-y-auto"
+              className="fixed top-0 bottom-0 left-0 z-50 w-full sm:w-[460px] bg-[var(--bg)] border-r border-dashed border-[var(--line-strong)] flex flex-col justify-between overflow-y-auto"
               data-lenis-prevent
             >
-              <div className="px-6 sm:px-8 h-16 lg:h-[68px] flex items-center justify-between border-b border-dashed border-[var(--line)] shrink-0">
-                <span className="text-eyebrow text-[var(--accent)]">/ DIRECTORY</span>
+              <div className="px-6 sm:px-8 h-16 flex items-center justify-between border-b border-dashed border-[var(--line)] shrink-0">
+                <span className="text-eyebrow text-[var(--accent)]">Navigation Directory</span>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
@@ -445,38 +391,44 @@ export default function Navbar() {
                 </button>
               </div>
 
-              <div className="flex-1 flex flex-col justify-center divide-y divide-dashed divide-[var(--line)] px-6 sm:px-8 py-4">
+              <div className="flex-1 flex flex-col justify-center divide-y divide-dashed divide-[var(--line)] px-6 sm:px-8 py-3">
                 {NAV_SECTIONS.map((sec, idx) => {
                   const isActive = sec.id === activeId;
+                  const Icon = sec.icon;
                   return (
                     <motion.button
                       key={sec.id}
                       type="button"
                       initial={{ opacity: 0, x: -14 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.06 + idx * 0.04, duration: 0.36, ease: ease.out }}
+                      transition={{ delay: 0.04 + idx * 0.035, duration: 0.32, ease: ease.out }}
                       onClick={() => handleNavClick(sec.id)}
-                      className="group py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
+                      className="group py-3 flex items-center justify-between gap-4 text-left cursor-pointer"
                     >
-                      <div className="flex items-baseline gap-4">
+                      <div className="flex items-center gap-4">
                         <span
-                          className={`text-xs font-semibold tabular-nums transition-colors ${
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${
                             isActive
-                              ? "text-[var(--highlight)]"
-                              : "text-[var(--text-faint)] group-hover:text-[var(--accent)]"
+                              ? "bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]"
+                              : "border-dashed border-[var(--line-strong)] text-[var(--text-muted)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
                           }`}
                         >
-                          {sec.code}
+                          <Icon className="w-4 h-4" />
                         </span>
                         <div>
-                          <div
-                            className={`text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
-                              isActive
-                                ? "text-[var(--accent)]"
-                                : "text-[var(--text)] group-hover:text-[var(--accent)]"
-                            }`}
-                          >
-                            <KineticText>{sec.name}</KineticText>
+                          <div className="flex items-baseline gap-2.5">
+                            <span className="text-xs font-semibold tabular-nums text-[var(--text-faint)]">
+                              {sec.code}
+                            </span>
+                            <span
+                              className={`text-lg sm:text-xl font-bold tracking-tight transition-colors ${
+                                isActive
+                                  ? "text-[var(--accent)]"
+                                  : "text-[var(--text)] group-hover:text-[var(--accent)]"
+                              }`}
+                            >
+                              <KineticText>{sec.label}</KineticText>
+                            </span>
                           </div>
                           <div className="text-xs text-[var(--text-muted)] mt-0.5">
                             {sec.summary}
@@ -492,7 +444,7 @@ export default function Navbar() {
                 })}
               </div>
 
-              <div className="px-6 sm:px-8 py-5 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-3 text-xs text-[var(--text-muted)] shrink-0">
+              <div className="px-6 sm:px-8 py-4 border-t border-dashed border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)] shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -504,7 +456,34 @@ export default function Navbar() {
                   <FileText className="w-3.5 h-3.5" />
                   <span>View Resume ↗</span>
                 </button>
-                <span>PUP QC · BSIT</span>
+
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://github.com/ejay-detera"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="p-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                  >
+                    <GithubIcon className="w-4 h-4" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/e-jay-detera-56221532b/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="p-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                  >
+                    <LinkedinIcon className="w-4 h-4" />
+                  </a>
+                  <a
+                    href="mailto:edetera41@gmail.com"
+                    aria-label="Email"
+                    className="p-1 text-[var(--text-muted)] hover:text-[var(--accent)]"
+                  >
+                    <Mail className="w-4 h-4" />
+                  </a>
+                </div>
               </div>
             </motion.nav>
           </>

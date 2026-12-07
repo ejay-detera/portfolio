@@ -134,17 +134,26 @@ export default function SmoothScrollProvider({
 
   const scrollTo = useCallback(
     (target: string | HTMLElement, options?: { offset?: number; duration?: number }) => {
+      const el = typeof target === "string" ? document.querySelector(target) : target;
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(target, {
-          offset: options?.offset ?? 0,
-          duration: options?.duration ?? 1.2,
-        });
-      } else {
-        const el = typeof target === "string" ? document.querySelector(target) : target;
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY + (options?.offset ?? 0);
-          window.scrollTo({ top, behavior: "smooth" });
+        // Ensure Lenis is resumed before scrolling (e.g. when triggered from an open modal/menu)
+        lenisRef.current.start();
+        if (el instanceof HTMLElement) {
+          lenisRef.current.scrollTo(el, {
+            offset: options?.offset ?? 0,
+            duration: options?.duration ?? 1.05,
+            force: true,
+          });
+        } else {
+          lenisRef.current.scrollTo(target, {
+            offset: options?.offset ?? 0,
+            duration: options?.duration ?? 1.05,
+            force: true,
+          });
         }
+      } else if (el instanceof HTMLElement) {
+        const top = el.getBoundingClientRect().top + window.scrollY + (options?.offset ?? 0);
+        window.scrollTo({ top, behavior: "smooth" });
       }
     },
     []
