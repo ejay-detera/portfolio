@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -46,7 +46,6 @@ const SKILL_GROUPS = [
 
 export default function Skills() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [stackReadout, setStackReadout] = useState("FRAME 01");
 
   useGSAP(
     () => {
@@ -77,10 +76,10 @@ export default function Skills() {
       className="py-16 sm:py-24 lg:py-28 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-12">
-        {/* Header Split: Title & Narrative + Hairline Call-Stack Figure */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-3">
-            <span className="text-eyebrow text-[var(--accent)]">/ MY SKILLS</span>
+        {/* Header Split: Title & Narrative + Free-Floating Hairline Call-Stack Figure */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-2.5">
+            <span className="text-eyebrow text-[var(--accent)]">Skills</span>
             <h2 className="text-h2 text-[var(--text)] tracking-tight">
               Full-stack capability matrix
             </h2>
@@ -90,22 +89,14 @@ export default function Skills() {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="group relative border border-dashed border-[var(--line)] bg-[var(--bg-raised)] p-4 hairline-surface-raised">
-              <CornerTicks />
-              <div className="flex items-center justify-between pb-2 border-b border-dashed border-[var(--line)] text-[10px] font-semibold uppercase tracking-[0.14em]">
-                <span className="text-[var(--accent)]">CALL STACK // 05 FRAMES</span>
-                <span className="tabular-nums text-[var(--highlight)]">{stackReadout}</span>
-              </div>
-              <div className="max-w-[260px] mx-auto py-1">
-                <Stack
-                  play
-                  intensity={0.62}
-                  theme="dark"
-                  label="Interactive five-layer isometric call stack diagram"
-                  onRead={(t) => setStackReadout(t.toUpperCase())}
-                />
-              </div>
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-[360px] hairline-surface-raised">
+              <Stack
+                play
+                intensity={0.62}
+                theme="dark"
+                label="Interactive five-layer isometric call stack diagram"
+              />
             </div>
           </div>
         </div>

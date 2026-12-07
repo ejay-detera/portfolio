@@ -95,7 +95,7 @@ export default function Footer() {
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 pb-8 space-y-12">
         {/* Eyebrow */}
         <div>
-          <span className="text-eyebrow text-[var(--accent)]">/ CONTACT</span>
+          <span className="text-eyebrow text-[var(--accent)]">Contact</span>
         </div>
 
         {/* 2-Column Split: Direct Contact vs Inquiry Form */}

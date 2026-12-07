@@ -1,11 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Branches } from "@lucasmarkes/hairline/react";
-import { CornerTicks } from "./KineticPrimitives";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -112,7 +111,6 @@ const MILESTONES: Milestone[] = [
 
 export default function Experience() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [branchReadout, setBranchReadout] = useState("MAIN");
 
   useGSAP(
     () => {
@@ -143,10 +141,10 @@ export default function Experience() {
       className="py-16 sm:py-24 lg:py-28 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-12">
-        {/* Header Split: Title & Narrative + Hairline Branches Figure */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-3">
-            <span className="text-eyebrow text-[var(--accent)]">/ EXPERIENCE & EDUCATION</span>
+        {/* Header Split: Title & Narrative + Free-Floating Hairline Branches Figure */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-2.5">
+            <span className="text-eyebrow text-[var(--accent)]">Experience & Education</span>
             <h2 className="text-h2 text-[var(--text)] tracking-tight">
               Where I&apos;ve contributed
             </h2>
@@ -156,22 +154,14 @@ export default function Experience() {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="group relative border border-dashed border-[var(--line)] bg-[var(--bg)] p-4 hairline-surface-base">
-              <CornerTicks />
-              <div className="flex items-center justify-between pb-2 border-b border-dashed border-[var(--line)] text-[10px] font-semibold uppercase tracking-[0.14em]">
-                <span className="text-[var(--accent)]">TIMELINE // COMMIT GRAPH</span>
-                <span className="tabular-nums text-[var(--highlight)]">{branchReadout}</span>
-              </div>
-              <div className="max-w-[260px] mx-auto py-1">
-                <Branches
-                  play
-                  intensity={0.62}
-                  theme="dark"
-                  label="Interactive isometric git commit branch diagram"
-                  onRead={(t) => setBranchReadout(t.toUpperCase())}
-                />
-              </div>
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-[360px] hairline-surface-base">
+              <Branches
+                play
+                intensity={0.62}
+                theme="dark"
+                label="Interactive isometric git commit branch diagram"
+              />
             </div>
           </div>
         </div>

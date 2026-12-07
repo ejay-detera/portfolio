@@ -178,7 +178,7 @@ export default function Certificates() {
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-10 sm:space-y-12">
         {/* Header */}
         <div className="space-y-3">
-          <span className="text-eyebrow text-[var(--accent)]">/ CREDENTIALS</span>
+          <span className="text-eyebrow text-[var(--accent)]">Credentials</span>
           <h2 className="text-h2 text-[var(--text)] tracking-tight">
             Recognitions and certifications
           </h2>
@@ -317,7 +317,7 @@ export default function Certificates() {
               <div className="flex items-center justify-between gap-3 border-b border-dashed border-[var(--line)] pb-3">
                 <div className="min-w-0">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-                    LIVE INSPECTOR // {activeCert.index}
+                    Certificate Preview · {activeCert.index}
                   </div>
                   <div className="text-sm font-semibold text-[var(--text)] truncate mt-0.5">
                     {activeCert.title}

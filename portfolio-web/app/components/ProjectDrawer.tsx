@@ -67,11 +67,11 @@ export default function ProjectDrawer({
             style={{ backgroundColor: "var(--scrim)" }}
           />
 
-          {/* Edge-Docked Full-Height Architectural Dossier Drawer */}
+          {/* Edge-Docked Full-Height Project Details Drawer */}
           <motion.aside
             role="dialog"
             aria-modal="true"
-            aria-label={`${project.title} — Architectural Dossier`}
+            aria-label={`${project.title} — System Details`}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -179,10 +179,10 @@ export default function ProjectDrawer({
                     </div>
                   </div>
 
-                  {/* Architecture Narrative */}
+                  {/* Engineering Narrative */}
                   <div className="space-y-2.5">
                     <h4 className="text-eyebrow text-[var(--text-muted)]">
-                      ARCHITECTURE & SYSTEMS NARRATIVE
+                      SYSTEM OVERVIEW & ENGINEERING
                     </h4>
                     <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
                       {project.longDescription}
