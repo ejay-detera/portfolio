@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,11 +9,21 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+export interface ScrollMetrics {
+  scroll: number;
+  limit: number;
+  progress: number;
+  velocity: number;
+}
+
+type ScrollListener = (metrics: ScrollMetrics) => void;
+
 interface SmoothScrollContextType {
   lenis: Lenis | null;
   scrollTo: (target: string | HTMLElement, options?: { offset?: number; duration?: number }) => void;
   stop: () => void;
   start: () => void;
+  subscribeScroll: (listener: ScrollListener) => () => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextType>({
@@ -21,6 +31,7 @@ const SmoothScrollContext = createContext<SmoothScrollContextType>({
   scrollTo: () => {},
   stop: () => {},
   start: () => {},
+  subscribeScroll: () => () => {},
 });
 
 export const useSmoothScroll = () => useContext(SmoothScrollContext);
@@ -31,12 +42,26 @@ export default function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   const lenisRef = useRef<Lenis | null>(null);
+  const listenersRef = useRef<Set<ScrollListener>>(new Set());
+
+  const subscribeScroll = useCallback((listener: ScrollListener) => {
+    listenersRef.current.add(listener);
+    return () => {
+      listenersRef.current.delete(listener);
+    };
+  }, []);
 
   useEffect(() => {
-    // Respect prefers-reduced-motion
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) {
-      return;
+      const onNativeScroll = () => {
+        const scroll = window.scrollY;
+        const limit = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scroll / limit));
+        listenersRef.current.forEach((fn) => fn({ scroll, limit, progress, velocity: 0 }));
+      };
+      window.addEventListener("scroll", onNativeScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onNativeScroll);
     }
 
     const lenis = new Lenis({
@@ -49,13 +74,19 @@ export default function SmoothScrollProvider({
 
     lenisRef.current = lenis;
 
-    // Sync Lenis with GSAP ScrollTrigger and clamp upward overscroll
-    lenis.on("scroll", (e: { scroll: number }) => {
+    lenis.on("scroll", (e: { scroll: number; limit: number; progress: number; velocity: number }) => {
       if (e.scroll < 0) {
         lenis.scrollTo(0, { immediate: true });
         window.scrollTo(0, 0);
       }
       ScrollTrigger.update();
+      const metrics: ScrollMetrics = {
+        scroll: e.scroll ?? window.scrollY,
+        limit: e.limit ?? Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+        progress: e.progress ?? 0,
+        velocity: e.velocity ?? 0,
+      };
+      listenersRef.current.forEach((fn) => fn(metrics));
     });
 
     // Hard-lock upward wheel & touch overscroll at the top of the page
@@ -101,28 +132,32 @@ export default function SmoothScrollProvider({
     };
   }, []);
 
-  const scrollTo = (target: string | HTMLElement, options?: { offset?: number; duration?: number }) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, {
-        offset: options?.offset ?? -80,
-        duration: options?.duration ?? 1.2,
-      });
-    } else {
-      const el = typeof target === "string" ? document.querySelector(target) : target;
-      if (el) {
-        const top = el.getBoundingClientRect().top + window.scrollY + (options?.offset ?? -80);
-        window.scrollTo({ top, behavior: "smooth" });
+  const scrollTo = useCallback(
+    (target: string | HTMLElement, options?: { offset?: number; duration?: number }) => {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, {
+          offset: options?.offset ?? 0,
+          duration: options?.duration ?? 1.2,
+        });
+      } else {
+        const el = typeof target === "string" ? document.querySelector(target) : target;
+        if (el) {
+          const top = el.getBoundingClientRect().top + window.scrollY + (options?.offset ?? 0);
+          window.scrollTo({ top, behavior: "smooth" });
+        }
       }
-    }
-  };
+    },
+    []
+  );
 
-  const stop = () => lenisRef.current?.stop();
-  const start = () => lenisRef.current?.start();
+  const stop = useCallback(() => lenisRef.current?.stop(), []);
+  const start = useCallback(() => lenisRef.current?.start(), []);
 
   return (
-    <SmoothScrollContext.Provider value={{ lenis: null, scrollTo, stop, start }}>
+    <SmoothScrollContext.Provider
+      value={{ lenis: null, scrollTo, stop, start, subscribeScroll }}
+    >
       {children}
     </SmoothScrollContext.Provider>
   );
 }
-
