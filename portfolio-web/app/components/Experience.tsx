@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Branches } from "@lucasmarkes/hairline/react";
+import { CornerTicks } from "./KineticPrimitives";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -170,8 +171,10 @@ export default function Experience() {
           {MILESTONES.map((item, idx) => (
             <article
               key={item.id}
-              className="exp-row-reveal group relative p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[var(--bg-raised)] hover:bg-[var(--bg)] transition-colors"
+              className="exp-row-reveal group relative hover:z-20 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[var(--bg-raised)] hover:bg-[var(--bg)] hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
             >
+              <CornerTicks />
+
               {/* Animated Top Accent Bar */}
               <div
                 aria-hidden="true"
@@ -190,14 +193,14 @@ export default function Experience() {
                         Current
                       </span>
                     )}
-                    <span className="font-bold tabular-nums text-[var(--highlight)]">
+                    <span className="font-bold tabular-nums text-[var(--highlight)] transition-transform duration-300 group-hover:-translate-y-0.5">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-bold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
+                  <h3 className="text-lg font-bold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-300 ease-out leading-snug">
                     {item.role}
                   </h3>
                   <p className="text-xs font-semibold text-[var(--text-body)] mt-1">
@@ -212,16 +215,18 @@ export default function Experience() {
                   {item.description.map((point, pIdx) => (
                     <li
                       key={pIdx}
-                      className="flex items-start gap-2 text-xs text-[var(--text-body)] leading-relaxed"
+                      className="flex items-start gap-2 text-xs text-[var(--text-body)] group-hover:text-[var(--text)] transition-colors duration-200 leading-relaxed"
                     >
-                      <span className="text-[var(--accent)] select-none">—</span>
+                      <span className="text-[var(--accent)] select-none transition-transform duration-300 group-hover:translate-x-0.5">
+                        —
+                      </span>
                       <span>{point}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="pt-2.5 border-t border-dashed border-[var(--line)] text-[11px] text-[var(--text-muted)]">
+              <div className="pt-2.5 border-t border-dashed border-[var(--line)] group-hover:border-[var(--accent)]/40 text-[11px] text-[var(--text-muted)] group-hover:text-[var(--text-body)] transition-colors duration-200">
                 {item.skills.join(" · ")}
               </div>
             </article>
