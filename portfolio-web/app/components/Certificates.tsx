@@ -208,36 +208,32 @@ export default function Certificates() {
                       setSelectedId(cert.id);
                       setExpandedMobileId((prev) => (prev === cert.id ? null : cert.id));
                     }}
-                    className={`group relative w-full text-left py-5 px-4 sm:px-5 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
-                      isSelected ? "bg-[var(--bg)]" : "hover:bg-[var(--bg)]/60"
-                    }`}
+                    className={`group relative w-full text-left py-5 px-4 sm:px-5 flex items-center justify-between gap-4 transition-colors cursor-pointer ${isSelected ? "bg-[var(--bg)]" : "hover:bg-[var(--bg)]/60"
+                      }`}
                   >
                     {/* Active Left Accent Rail */}
                     <span
                       aria-hidden="true"
-                      className={`absolute top-0 bottom-0 left-0 w-[3px] bg-[var(--accent)] origin-top transition-transform duration-200 ${
-                        isSelected ? "scale-y-100" : "scale-y-0 group-hover:scale-y-75"
-                      }`}
+                      className={`absolute top-0 bottom-0 left-0 w-[3px] bg-[var(--accent)] origin-top transition-transform duration-200 ${isSelected ? "scale-y-100" : "scale-y-0 group-hover:scale-y-75"
+                        }`}
                     />
 
                     <div className="flex items-start gap-4 min-w-0">
                       <span
-                        className={`text-xs font-bold tabular-nums pt-1 transition-colors ${
-                          isSelected
-                            ? "text-[var(--highlight)]"
-                            : "text-[var(--text-faint)] group-hover:text-[var(--highlight)]"
-                        }`}
+                        className={`text-xs font-bold tabular-nums pt-1 transition-colors ${isSelected
+                          ? "text-[var(--highlight)]"
+                          : "text-[var(--text-faint)] group-hover:text-[var(--highlight)]"
+                          }`}
                       >
                         {cert.index}
                       </span>
 
                       <div className="min-w-0 space-y-1">
                         <div
-                          className={`text-base sm:text-lg font-semibold tracking-tight transition-colors ${
-                            isSelected
-                              ? "text-[var(--accent)]"
-                              : "text-[var(--text)] group-hover:text-[var(--accent)]"
-                          }`}
+                          className={`text-base sm:text-lg font-semibold tracking-tight transition-colors ${isSelected
+                            ? "text-[var(--accent)]"
+                            : "text-[var(--text)] group-hover:text-[var(--accent)]"
+                            }`}
                         >
                           {cert.title}
                         </div>
