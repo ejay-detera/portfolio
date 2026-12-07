@@ -108,16 +108,16 @@ export function CornerTicks({
   return (
     <span aria-hidden="true" className="pointer-events-none">
       <span
-        className={`absolute top-0 left-0 ${sizeClass} border-t border-l ${colorClass} opacity-0 scale-75 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100`}
+        className={`absolute top-0 left-0 ${sizeClass} border-t border-l ${colorClass} opacity-0 scale-75 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:-translate-x-px group-hover:-translate-y-px`}
       />
       <span
-        className={`absolute top-0 right-0 ${sizeClass} border-t border-r ${colorClass} opacity-0 scale-75 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100`}
+        className={`absolute top-0 right-0 ${sizeClass} border-t border-r ${colorClass} opacity-0 scale-75 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:translate-x-px group-hover:-translate-y-px`}
       />
       <span
-        className={`absolute bottom-0 left-0 ${sizeClass} border-b border-l ${colorClass} opacity-0 scale-75 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100`}
+        className={`absolute bottom-0 left-0 ${sizeClass} border-b border-l ${colorClass} opacity-0 scale-75 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:-translate-x-px group-hover:translate-y-px`}
       />
       <span
-        className={`absolute bottom-0 right-0 ${sizeClass} border-b border-r ${colorClass} opacity-0 scale-75 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100`}
+        className={`absolute bottom-0 right-0 ${sizeClass} border-b border-r ${colorClass} opacity-0 scale-75 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:translate-x-px group-hover:translate-y-px`}
       />
     </span>
   );

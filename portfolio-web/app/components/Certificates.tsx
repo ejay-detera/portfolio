@@ -179,7 +179,7 @@ export default function Certificates() {
                       setSelectedId(cert.id);
                       setExpandedMobileId((prev) => (prev === cert.id ? null : cert.id));
                     }}
-                    className={`group relative w-full text-left py-2.5 sm:py-3 px-4 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                    className={`group relative w-full text-left py-2.5 sm:py-3 px-4 flex items-center justify-between gap-4 hover:-translate-y-0.5 hover:pl-5 transition-all duration-200 ease-out cursor-pointer ${
                       isSelected ? "bg-[var(--bg-raised)]" : "hover:bg-[var(--bg-raised)]/60"
                     }`}
                   >

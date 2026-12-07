@@ -105,7 +105,7 @@ export default function Skills() {
           {SKILL_GROUPS.map((group) => (
             <div
               key={group.title}
-              className="skill-card-reveal group relative p-6 sm:p-7 space-y-4 bg-[var(--bg)] hover:bg-[var(--bg-raised)] transition-colors"
+              className="skill-card-reveal group relative hover:z-20 p-6 sm:p-7 space-y-4 bg-[var(--bg)] hover:bg-[var(--bg-raised)] hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
             >
               <CornerTicks />
 
@@ -115,11 +115,11 @@ export default function Skills() {
                 className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
               />
 
-              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-[var(--line)] pb-3">
-                <h3 className="text-h3 text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors">
+              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-[var(--line)] group-hover:border-[var(--accent)]/40 pb-3 transition-colors duration-300">
+                <h3 className="text-h3 text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-300 ease-out">
                   {group.title}
                 </h3>
-                <span className="text-xs font-bold tabular-nums text-[var(--highlight)]">
+                <span className="text-xs font-bold tabular-nums text-[var(--highlight)] transition-transform duration-300 group-hover:-translate-y-0.5">
                   {group.index}
                 </span>
               </div>
@@ -128,9 +128,9 @@ export default function Skills() {
                 {group.skills.map((skill) => (
                   <li
                     key={skill}
-                    className="flex items-center gap-2.5 text-sm text-[var(--text-muted)] group-hover:text-[var(--text-body)] transition-all duration-200 hover:translate-x-1 hover:text-[var(--text)]"
+                    className="group/item flex items-center gap-2.5 text-sm text-[var(--text-muted)] group-hover:text-[var(--text-body)] hover:translate-x-2 hover:text-[var(--highlight)] transition-all duration-200 ease-out"
                   >
-                    <span className="w-1.5 h-[1px] shrink-0 bg-[var(--accent)]/60 group-hover:w-2.5 group-hover:bg-[var(--accent)] transition-all duration-200" />
+                    <span className="w-1.5 h-[1px] shrink-0 bg-[var(--accent)]/60 group-hover:w-3 group-hover:bg-[var(--accent)] group-hover/item:w-4 group-hover/item:bg-[var(--highlight)] transition-all duration-200" />
                     <span>{skill}</span>
                   </li>
                 ))}

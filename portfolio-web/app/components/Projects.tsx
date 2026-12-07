@@ -365,7 +365,7 @@ export default function Projects() {
                         exit={{ opacity: 0.3, clipPath: "inset(0 0 0 12%)" }}
                         transition={{ duration: 0.34, ease: ease.out }}
                         onClick={() => setDrawerProject(spotlight)}
-                        className="group relative aspect-[16/10] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] cursor-pointer"
+                        className="group relative aspect-[16/10] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] hover:-translate-y-1.5 hover:border-[var(--accent)] hover:shadow-[0_18px_36px_-10px_rgba(0,0,0,0.72)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0 cursor-pointer"
                       >
                         <CornerTicks />
                         <Image
@@ -373,7 +373,7 @@ export default function Projects() {
                           alt={spotlight.title}
                           fill
                           sizes="(max-width: 1024px) 100vw, 520px"
-                          className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                          className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
                         />
                       </motion.div>
                     </AnimatePresence>
@@ -391,7 +391,7 @@ export default function Projects() {
                           type="button"
                           onClick={() => stepSpotlight(-1)}
                           aria-label="Previous featured project"
-                          className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center transition-all duration-200 cursor-pointer"
                         >
                           <ArrowLeft className="w-3.5 h-3.5" />
                         </button>
@@ -399,7 +399,7 @@ export default function Projects() {
                           type="button"
                           onClick={() => stepSpotlight(1)}
                           aria-label="Next featured project"
-                          className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center transition-all duration-200 cursor-pointer"
                         >
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
@@ -543,7 +543,7 @@ export default function Projects() {
                 <article
                   key={project.id}
                   onClick={() => setDrawerProject(project)}
-                  className={`index-card-reveal group relative p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors ${
+                  className={`index-card-reveal group relative hover:z-20 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 cursor-pointer hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0 ${
                     isSpotlight
                       ? "bg-[var(--bg-raised)]"
                       : "bg-[var(--bg)] hover:bg-[var(--bg-raised)]"
@@ -551,31 +551,37 @@ export default function Projects() {
                 >
                   <CornerTicks />
 
+                  {/* Animated top accent trace bar */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                  />
+
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="font-semibold uppercase tracking-[0.12em] text-[var(--accent)] truncate">
                         {project.filterCategory}
                       </span>
-                      <span className="font-bold tabular-nums text-[var(--highlight)]">
+                      <span className="font-bold tabular-nums text-[var(--highlight)] transition-transform duration-300 group-hover:-translate-y-0.5">
                         {project.index}
                       </span>
                     </div>
 
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)]">
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border border-dashed border-[var(--line-strong)] group-hover:border-[var(--accent)]/60 bg-[var(--bg-sunken)] transition-colors duration-300">
                       <Image
                         src={project.image}
                         alt={project.title}
                         fill
                         sizes="(max-width: 1024px) 50vw, 280px"
-                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
                       />
                     </div>
 
                     <div className="space-y-0.5">
-                      <h3 className="text-base font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
+                      <h3 className="text-base font-bold text-[var(--text)] group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-300 ease-out truncate">
                         {project.title}
                       </h3>
-                      <p className="text-xs text-[var(--text-muted)] line-clamp-1">
+                      <p className="text-xs text-[var(--text-muted)] group-hover:text-[var(--text-body)] transition-colors line-clamp-1">
                         {project.subtitle}
                       </p>
                     </div>
