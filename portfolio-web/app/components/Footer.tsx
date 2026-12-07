@@ -90,16 +90,16 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="flex flex-col justify-between bg-[var(--bg)]"
+      className="min-h-dvh lg:h-dvh flex flex-col justify-between bg-[var(--bg-raised)] overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 pb-8 space-y-12">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-10 lg:pt-8 pb-5 flex-1 flex flex-col justify-between gap-5">
         {/* Eyebrow */}
         <div>
           <span className="text-eyebrow text-[var(--accent)]">Contact</span>
         </div>
 
         {/* 2-Column Split: Direct Contact vs Inquiry Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
           {/* Left: Direct Contact Info */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
@@ -190,7 +190,7 @@ export default function Footer() {
           </div>
 
           {/* Right: Dashed Inquiry Form */}
-          <div className="group relative lg:col-span-7 bg-[var(--bg-raised)] border border-dashed border-[var(--line-strong)] p-5 sm:p-7">
+          <div className="group relative lg:col-span-7 bg-[var(--bg)] border border-dashed border-[var(--line-strong)] p-5 sm:p-6">
             <CornerTicks />
 
             <AnimatePresence mode="wait">
@@ -343,10 +343,10 @@ export default function Footer() {
                     </label>
                     <textarea
                       id="form-message"
-                      rows={3}
+                      rows={2}
                       {...register("message")}
                       placeholder="Tell me about the problem, stack expectations, and timeline..."
-                      className="w-full p-3.5 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] resize-none"
+                      className="w-full p-3 bg-[var(--bg-sunken)] border border-dashed border-[var(--line)] text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] resize-none"
                     />
                     {errors.message && (
                       <p className="text-[11px] text-[var(--danger)]">{errors.message.message}</p>
@@ -375,8 +375,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* ex8.tech-style 3-Zone Bottom Colophon */}
-        <div className="pt-8 border-t border-dashed border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-4 items-center text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+        {/* Bottom Colophon */}
+        <div className="pt-4 border-t border-dashed border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-3 items-center text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
           <div className="flex items-center gap-4">
             <button
               type="button"
