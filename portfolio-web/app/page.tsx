@@ -18,7 +18,7 @@ export default function Home() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)] lg:pl-[76px]"
+        className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]"
       >
         <Navbar />
 
