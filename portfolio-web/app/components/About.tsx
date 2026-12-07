@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 if (typeof window !== "undefined") {
@@ -11,145 +13,277 @@ if (typeof window !== "undefined") {
 }
 
 const PARTNERS = [
-  "Commonwealth Information Society",
-  "Google Developers Group on Campus",
-  "PUP Quezon City",
-  "Freelance & Client Commissions",
+  "GDG on Campus PUP",
+  "Commonwealth IT",
+  "Siklaw Esports",
+  "Client Commissions",
+];
+
+const METRICS = [
+  { target: 8, suffix: "+", label: "Shipped systems" },
+  { target: 7, suffix: "", label: "Verified credentials" },
+  { target: 5, suffix: "", label: "Leadership & dev roles" },
+  { target: 3, suffix: "+", label: "Years building software" },
 ];
 
 export default function About() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const stat1Ref = useRef<HTMLSpanElement>(null);
-  const stat2Ref = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const portraitFrameRef = useRef<HTMLDivElement>(null);
+  const portraitImgRef = useRef<HTMLDivElement>(null);
+  const wireframeRef = useRef<SVGSVGElement>(null);
+  const statRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const { scrollTo } = useSmoothScroll();
 
   useGSAP(
     () => {
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (prefersReducedMotion) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isFinePointer = window.matchMedia("(pointer: fine)").matches;
 
-      // Count up for stat 1 (8+)
-      const obj1 = { val: 0 };
-      gsap.to(obj1, {
-        val: 8,
-        duration: 1.4,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: stat1Ref.current,
-          start: "top 85%",
-          once: true,
-        },
-        onUpdate: () => {
-          if (stat1Ref.current) {
-            stat1Ref.current.textContent = `${Math.floor(obj1.val)}+`;
-          }
-        },
-      });
+      if (!reduced) {
+        // Masked portrait unmask
+        if (portraitFrameRef.current) {
+          gsap.from(portraitFrameRef.current, {
+            clipPath: "inset(14% 0% 0% 0%)",
+            opacity: 0,
+            duration: 0.95,
+            ease: "expo.out",
+            clearProps: "clipPath",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 78%",
+              once: true,
+            },
+          });
+        }
 
-      // Count up for stat 2 (7)
-      const obj2 = { val: 0 };
-      gsap.to(obj2, {
-        val: 7,
-        duration: 1.4,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: stat2Ref.current,
-          start: "top 85%",
-          once: true,
-        },
-        onUpdate: () => {
-          if (stat2Ref.current) {
-            stat2Ref.current.textContent = `${Math.floor(obj2.val)}`;
-          }
-        },
-      });
+        gsap.from(".about-reveal", {
+          y: 22,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.08,
+          ease: "expo.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 78%",
+            once: true,
+          },
+        });
+
+        // 4-column metric count-ups
+        METRICS.forEach((metric, idx) => {
+          const el = statRefs.current[idx];
+          if (!el) return;
+          const counter = { val: 0 };
+          gsap.to(counter, {
+            val: metric.target,
+            duration: 1.35,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+            onUpdate: () => {
+              el.textContent = `${Math.floor(counter.val)}${metric.suffix}`;
+            },
+          });
+        });
+      }
+
+      // Dual-layer pointer depth parallax on portrait frame (desktop only)
+      const frame = portraitFrameRef.current;
+      const imgLayer = portraitImgRef.current;
+      const wireLayer = wireframeRef.current;
+
+      if (frame && imgLayer && wireLayer && isFinePointer && !reduced) {
+        const imgX = gsap.quickTo(imgLayer, "x", { duration: 0.45, ease: "expo.out" });
+        const imgY = gsap.quickTo(imgLayer, "y", { duration: 0.45, ease: "expo.out" });
+        const wireX = gsap.quickTo(wireLayer, "x", { duration: 0.55, ease: "expo.out" });
+        const wireY = gsap.quickTo(wireLayer, "y", { duration: 0.55, ease: "expo.out" });
+
+        const onMove = (e: PointerEvent) => {
+          const rect = frame.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          imgX(nx * 7);
+          imgY(ny * 5);
+          wireX(-nx * 6);
+          wireY(-ny * 6);
+        };
+
+        const onLeave = () => {
+          imgX(0);
+          imgY(0);
+          wireX(0);
+          wireY(0);
+        };
+
+        frame.addEventListener("pointermove", onMove);
+        frame.addEventListener("pointerleave", onLeave);
+        return () => {
+          frame.removeEventListener("pointermove", onMove);
+          frame.removeEventListener("pointerleave", onLeave);
+        };
+      }
     },
-    { scope: containerRef }
+    { scope: sectionRef }
   );
 
   return (
     <section
       id="about"
-      ref={containerRef}
-      className="min-h-screen flex flex-col justify-center py-16 sm:py-24 bg-[var(--bg-raised)] border-b border-[var(--line)]"
+      ref={sectionRef}
+      className="py-16 sm:py-24 lg:py-28 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
-        
-        {/* Eyebrow */}
-        <div>
-          <span className="text-eyebrow text-[var(--accent)]">/ ABOUT ME</span>
-        </div>
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-14 sm:space-y-20">
+        {/* Top Row: Framed Cutout Portrait (Left) + Why & How Narrative (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Left Column: Architectural Portrait Frame with Dual-Layer Wireframe Parallax */}
+          <div className="lg:col-span-5">
+            <div
+              ref={portraitFrameRef}
+              className="group relative aspect-[4/4.4] w-full max-w-[420px] mx-auto border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] overflow-hidden flex items-end justify-center"
+            >
+              <CornerTicks />
 
-        {/* 2-Column Split: Narrative vs Stats */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          {/* Left Column: H2 + Narrative */}
+              {/* Geometric Wireframe Backdrop (moves counter to portrait on hover) */}
+              <svg
+                ref={wireframeRef}
+                aria-hidden="true"
+                viewBox="0 0 400 440"
+                className="pointer-events-none absolute inset-0 w-full h-full text-[var(--line-strong)] opacity-45 will-change-transform"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+              >
+                <rect x="40" y="34" width="320" height="320" strokeDasharray="4 4" />
+                <polygon points="200,52 328,126 328,274 200,348 72,274 72,126" />
+                <line x1="200" y1="52" x2="200" y2="200" strokeDasharray="3 3" />
+                <line x1="328" y1="274" x2="200" y2="200" strokeDasharray="3 3" />
+                <line x1="72" y1="274" x2="200" y2="200" strokeDasharray="3 3" />
+                <circle cx="200" cy="200" r="56" stroke="var(--accent)" strokeOpacity="0.45" strokeDasharray="4 4" />
+              </svg>
+
+              {/* Top-left coordinate tag */}
+              <div className="absolute top-3.5 left-4 z-20 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                <span>ARCHITECT // E-JAY DETERA</span>
+              </div>
+
+              {/* Cutout Portrait Image */}
+              <div
+                ref={portraitImgRef}
+                className="relative z-10 w-[86%] h-[90%] flex items-end justify-center will-change-transform"
+              >
+                <Image
+                  src="/ejay-hoodie-cropped.png"
+                  alt="E-jay P. Detera — Full-Stack Developer"
+                  width={740}
+                  height={1052}
+                  className="h-full w-auto object-contain object-bottom transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+                />
+              </div>
+
+              {/* Bottom Caption Bar */}
+              <div className="absolute bottom-0 left-0 right-0 z-20 px-4 py-2.5 bg-[var(--bg)]/95 border-t border-dashed border-[var(--line)] flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                <span>PUP QC · BSIT</span>
+                <span className="text-[var(--highlight)] tabular-nums">SINCE 2023</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Why and How? Philosophy & Background */}
           <div className="lg:col-span-7 space-y-6">
-            <h2 className="text-h2 text-[var(--text)] tracking-tight">
-              I&apos;ve been building systems since 2023
-            </h2>
-            <div className="space-y-4 text-sm sm:text-base text-[var(--text-body)] leading-relaxed max-w-[62ch]">
+            <div className="space-y-3 about-reveal">
+              <span className="text-eyebrow text-[var(--accent)]">/ ABOUT ME · WHY AND HOW?</span>
+              <h2 className="text-h2 text-[var(--text)] tracking-tight">
+                Engineering clear software built for real load
+              </h2>
+              <div className="w-14 h-[3px] bg-[var(--accent)]" />
+            </div>
+
+            <div className="space-y-4 text-sm sm:text-base text-[var(--text-body)] leading-relaxed max-w-[60ch] about-reveal">
               <p>
-                I am a full-stack developer and Information Technology student at the{" "}
+                I&apos;m a full-stack developer and Information Technology student at{" "}
                 <span className="text-[var(--text)] font-semibold">
-                  Polytechnic University of the Philippines - Quezon City Campus
+                  Polytechnic University of the Philippines – Quezon City Campus
+                </span>
+                , currently co-leading software development initiatives at{" "}
+                <span className="text-[var(--text)] font-semibold">
+                  Google Developer Groups on Campus PUP
                 </span>
                 .
               </p>
               <p>
-                My focus centers on architecting clean relational databases, resilient backend API boundaries, and responsive frontend systems. From disaster-response telemetry to AI-assisted caregiving and point-of-sale inventory auditing, I enjoy turning complicated operational constraints into software that runs without fuss.
+                My work focuses on turning messy operational constraints into dependable systems —
+                from normalized PostgreSQL/MySQL schemas and clean REST boundaries to responsive
+                Next.js interfaces and React Native mobile clients.
               </p>
             </div>
-            <div className="pt-2">
+
+            <div className="pt-2 flex flex-wrap items-center gap-6 about-reveal">
+              <button
+                type="button"
+                onClick={() => scrollTo("#skills")}
+                className="group inline-flex items-center gap-2 py-2 text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text)] hover:text-[var(--accent)] border-b border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+              >
+                <KineticText>Inspect tech stack</KineticText>
+                <KineticArrow glyph="↓" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => scrollTo("#experience")}
-                className="group inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[var(--text)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className="group inline-flex items-center gap-2 py-2 text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                <span>More about me</span>
-                <span className="transition-transform group-hover:translate-x-1">→</span>
+                <KineticText>View experience</KineticText>
+                <KineticArrow glyph="→" />
               </button>
             </div>
-          </div>
 
-          {/* Right Column: Two Large Dandelion Stat Numerals */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-8 pt-2 lg:pt-0">
-            <div className="space-y-2 border-l border-[var(--line)] pl-6">
-              <div className="text-stat text-[var(--highlight)]">
-                <span ref={stat1Ref}>8+</span>
+            {/* Collaborated Organizations Strip */}
+            <div className="pt-6 border-t border-dashed border-[var(--line)] space-y-3 about-reveal">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-faint)]">
+                ORGANIZATIONS & TEAMS
               </div>
-              <p className="text-xs uppercase font-medium tracking-wider text-[var(--text-muted)]">
-                Shipped Systems
-              </p>
-            </div>
-
-            <div className="space-y-2 border-l border-[var(--line)] pl-6">
-              <div className="text-stat text-[var(--highlight)]">
-                <span ref={stat2Ref}>7</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {PARTNERS.map((partner) => (
+                  <div
+                    key={partner}
+                    className="text-xs sm:text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
+                  >
+                    {partner}
+                  </div>
+                ))}
               </div>
-              <p className="text-xs uppercase font-medium tracking-wider text-[var(--text-muted)]">
-                Verified Credentials
-              </p>
             </div>
           </div>
         </div>
 
-        {/* Bottom Strip: Hairline + PREVIOUSLY WORKED WITH Wordmarks */}
-        <div className="pt-8 sm:pt-12 border-t border-[var(--line)] space-y-5">
-          <div className="text-eyebrow text-[var(--text-muted)]">
-            PREVIOUSLY WORKED WITH
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-center">
-            {PARTNERS.map((partner) => (
-              <div
-                key={partner}
-                className="text-xs sm:text-sm font-medium tracking-tight text-[var(--text-muted)] hover:text-[var(--text)] transition-colors leading-tight"
-              >
-                {partner}
+        {/* Bottom Band: 4-Column Dashed Metrics Proof Row (ex8.tech signature) */}
+        <div className="about-reveal border-y border-dashed border-[var(--line)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-dashed divide-[var(--line)]">
+          {METRICS.map((metric, idx) => (
+            <div
+              key={metric.label}
+              className="group py-7 sm:py-9 px-4 sm:px-6 text-center space-y-2 hover:bg-[var(--bg-raised)] transition-colors"
+            >
+              <div className="text-stat text-[var(--highlight)] transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
+                <span
+                  ref={(el) => {
+                    statRefs.current[idx] = el;
+                  }}
+                >
+                  {metric.target}
+                  {metric.suffix}
+                </span>
               </div>
-            ))}
-          </div>
+              <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                {metric.label}
+              </p>
+            </div>
+          ))}
         </div>
-
       </div>
     </section>
   );
