@@ -6,10 +6,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AnimatePresence, motion } from "motion/react";
-import { Mail, Copy, Check } from "lucide-react";
+import { Mail, Copy, Check, FileText } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { useResumeViewer } from "./ResumeDrawer";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -35,6 +36,7 @@ export default function Footer() {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const { scrollTo } = useSmoothScroll();
+  const { openResume } = useResumeViewer();
   const emailAddress = "edetera41@gmail.com";
 
   const {
@@ -174,6 +176,15 @@ export default function Footer() {
                   <KineticText>Mail Client</KineticText>
                   <KineticArrow />
                 </a>
+                <button
+                  type="button"
+                  onClick={openResume}
+                  className="group inline-flex items-center gap-2 text-xs uppercase font-semibold tracking-[0.12em] text-[var(--accent)] hover:text-[var(--highlight)] transition-colors cursor-pointer"
+                >
+                  <FileText className="w-4 h-4" />
+                  <KineticText>Resume</KineticText>
+                  <KineticArrow />
+                </button>
               </div>
             </div>
           </div>

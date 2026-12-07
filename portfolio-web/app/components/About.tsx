@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { useResumeViewer } from "./ResumeDrawer";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -33,6 +34,7 @@ export default function About() {
   const wireframeRef = useRef<SVGSVGElement>(null);
   const statRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const { scrollTo } = useSmoothScroll();
+  const { openResume } = useResumeViewer();
 
   useGSAP(
     () => {
@@ -242,6 +244,15 @@ export default function About() {
               >
                 <KineticText>View experience</KineticText>
                 <KineticArrow glyph="→" />
+              </button>
+
+              <button
+                type="button"
+                onClick={openResume}
+                className="group inline-flex items-center gap-2 px-3.5 py-2 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+              >
+                <KineticText>View Resume</KineticText>
+                <KineticArrow />
               </button>
             </div>
 

@@ -8,6 +8,7 @@ import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { KineticText, KineticArrow, MagneticWrap } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { useResumeViewer } from "./ResumeDrawer";
 
 const HeroRetroTV = dynamic(() => import("./HeroRetroTV"), {
   ssr: false,
@@ -29,6 +30,7 @@ export default function Hero() {
   const tvStageRef = useRef<HTMLDivElement>(null);
 
   const { scrollTo } = useSmoothScroll();
+  const { openResume } = useResumeViewer();
 
   useGSAP(
     () => {
@@ -142,6 +144,15 @@ export default function Hero() {
                 <KineticArrow />
               </button>
             </MagneticWrap>
+
+            <button
+              type="button"
+              onClick={openResume}
+              className="group inline-flex items-center gap-2 px-4 py-3.5 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--accent)] text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer"
+            >
+              <KineticText>Resume</KineticText>
+              <KineticArrow />
+            </button>
 
             <button
               type="button"
