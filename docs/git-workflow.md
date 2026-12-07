@@ -77,6 +77,6 @@ npm --prefix portfolio-web run ship:promote
 
 - [x] `staging` is cut from `main` and tracked on `origin`
 - [x] Automation refuses secrets/backups and never targets `main` in normal mode
-- [ ] `.github/workflows/ci.yml` passes on PRs and pushes to `staging` and `main`
-- [ ] `main` branch protection blocks direct pushes and requires `ci`
+- [x] `.github/workflows/ci.yml` passes on PRs and pushes to `staging` and `main`
+- [x] `main` branch protection blocks direct pushes and requires `ci`
 - [x] Promotion to `main` requires explicit human confirmation

@@ -410,7 +410,7 @@ export default function Navbar() {
               transition={{ duration: 0.24, ease: ease.out }}
               onClick={() => setDrawerOpen(false)}
               className="fixed inset-0 lg:left-[68px] z-40"
-              style={{ backgroundColor: "oklch(0.14 0.005 60 / 0.84)" }}
+              style={{ backgroundColor: "var(--scrim)" }}
             />
 
             <motion.nav

@@ -33,6 +33,10 @@
   --danger:        oklch(0.68 0.20 25);
   --success:       oklch(0.75 0.16 155);
 
+  /* Flat overlay scrims (zero backdrop-filter lag) */
+  --scrim:         oklch(0.13 0.005 60 / 0.86);
+  --scrim-strong:  oklch(0.13 0.005 60 / 0.94);
+
   color-scheme: dark;
 }
 

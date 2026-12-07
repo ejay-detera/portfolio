@@ -64,7 +64,7 @@ export default function ProjectDrawer({
             transition={{ duration: 0.24, ease: ease.out }}
             onClick={onClose}
             className="fixed inset-0 z-50"
-            style={{ backgroundColor: "oklch(0.13 0.005 60 / 0.86)" }}
+            style={{ backgroundColor: "var(--scrim)" }}
           />
 
           {/* Edge-Docked Full-Height Architectural Dossier Drawer */}
