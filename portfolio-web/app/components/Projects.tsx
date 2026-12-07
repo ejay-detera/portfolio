@@ -1,12 +1,21 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
-import { spring } from "../lib/motion";
+import { Layers, Cpu, GitBranch, FileText, ArrowLeft, ArrowRight } from "lucide-react";
+import { spring, ease } from "../lib/motion";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
+import WorkArchitectureFigure, { type WorkFilter } from "./WorkArchitectureFigure";
+import ProjectDrawer from "./ProjectDrawer";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export interface Project {
   id: string;
@@ -189,260 +198,110 @@ const PROJECTS: Project[] = [
   },
 ];
 
-const FILTERS = ["All", "Hackathon", "School", "Commissions"] as const;
+const FILTERS: WorkFilter[] = ["All", "Hackathon", "School", "Commissions"];
 
 export default function Projects() {
-  const [activeFilter, setActiveFilter] = useState<string>("All");
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeFilter, setActiveFilter] = useState<WorkFilter>("All");
+  const [spotlightId, setSpotlightId] = useState<string>(PROJECTS[0].id);
+  const [drawerProject, setDrawerProject] = useState<Project | null>(null);
   const { stop, start } = useSmoothScroll();
-
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const currentIndexRef = useRef(0);
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [maxIndex, setMaxIndex] = useState(6);
-  const [direction, setDirection] = useState<"forward" | "backward">("forward");
 
   const filteredProjects =
     activeFilter === "All"
       ? PROJECTS
       : PROJECTS.filter((p) => p.filterCategory === activeFilter);
 
-  const updateBounds = useCallback(
-    (itemCount: number) => {
-      if (typeof window === "undefined") return;
-      const w = window.innerWidth;
-      const visibleCols = w >= 1024 ? 2 : 1;
-      const newMax = Math.max(0, itemCount - visibleCols);
-      setMaxIndex(newMax);
-      setCurrentIndex((prev) => {
-        const clamped = Math.min(prev, newMax);
-        currentIndexRef.current = clamped;
-        return clamped;
-      });
-    },
-    []
+  const spotlightIndex = Math.max(
+    0,
+    filteredProjects.findIndex((p) => p.id === spotlightId)
   );
+  const spotlight = filteredProjects[spotlightIndex] ?? filteredProjects[0];
 
-  useEffect(() => {
-    const rafId = requestAnimationFrame(() => updateBounds(filteredProjects.length));
-    const onResize = () => {
-      updateBounds(filteredProjects.length);
-      if (trackRef.current && cardRefs.current[0]) {
-        const cardWidth = cardRefs.current[0].offsetWidth;
-        gsap.set(trackRef.current, { x: -currentIndexRef.current * cardWidth });
-      }
-    };
-    window.addEventListener("resize", onResize);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [filteredProjects.length, updateBounds]);
-
-  const animateToIndex = useCallback(
-    (nextIdx: number, dir: "forward" | "backward") => {
-      if (!trackRef.current || !cardRefs.current[0]) return;
-
-      const cardWidth = cardRefs.current[0].offsetWidth;
-      const targetX = -nextIdx * cardWidth;
-
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      // 1. Glide track horizontally with GSAP
-      gsap.to(trackRef.current, {
-        x: targetX,
-        duration: prefersReducedMotion ? 0 : 0.7,
-        ease: "power3.inOut",
-        overwrite: "auto",
-      });
-
-      if (prefersReducedMotion) return;
-
-      // 2. Animate system cards, titles, highlights, and screenshot plates
-      const shiftX = dir === "forward" ? 32 : -32;
-      cardRefs.current.forEach((card, i) => {
-        if (!card) return;
-        const heading = card.querySelector("h3");
-        const bodyItems = card.querySelectorAll(".system-anim-item");
-        const plate = card.querySelector(".system-plate");
-
-        gsap.fromTo(
-          card,
-          { opacity: 0.55 },
-          {
-            opacity: 1,
-            duration: 0.55,
-            ease: "expo.out",
-            overwrite: "auto",
-          }
-        );
-
-        if (plate) {
-          gsap.fromTo(
-            plate,
-            { scale: 0.96, opacity: 0.5 },
-            {
-              scale: 1,
-              opacity: 1,
-              duration: 0.65,
-              ease: "expo.out",
-              overwrite: "auto",
-            }
-          );
-        }
-
-        if (heading) {
-          gsap.fromTo(
-            heading,
-            { x: shiftX * 0.6, opacity: 0.35 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.6,
-              ease: "expo.out",
-              overwrite: "auto",
-            }
-          );
-        }
-
-        if (bodyItems.length) {
-          gsap.fromTo(
-            bodyItems,
-            { x: shiftX, opacity: 0.25 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.65,
-              stagger: 0.04,
-              ease: "expo.out",
-              delay: (i - nextIdx) * 0.03 > 0 ? (i - nextIdx) * 0.03 : 0,
-              overwrite: "auto",
-            }
-          );
-        }
-      });
-    },
-    []
-  );
-
-  const handleFilterChange = (tab: string) => {
+  const handleFilterChange = (tab: WorkFilter) => {
     setActiveFilter(tab);
-    currentIndexRef.current = 0;
-    setCurrentIndex(0);
-    setDirection("forward");
-    if (trackRef.current) {
-      gsap.to(trackRef.current, {
-        x: 0,
-        duration: 0.5,
-        ease: "power3.out",
-        overwrite: "auto",
+    const nextList =
+      tab === "All" ? PROJECTS : PROJECTS.filter((p) => p.filterCategory === tab);
+    if (nextList[0]) setSpotlightId(nextList[0].id);
+  };
+
+  const stepSpotlight = (delta: -1 | 1) => {
+    if (filteredProjects.length <= 1) return;
+    const nextIdx = (spotlightIndex + delta + filteredProjects.length) % filteredProjects.length;
+    setSpotlightId(filteredProjects[nextIdx].id);
+  };
+
+  useEffect(() => {
+    if (drawerProject) stop();
+    else start();
+  }, [drawerProject, stop, start]);
+
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) return;
+
+      gsap.from(".work-reveal", {
+        y: 24,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.08,
+        ease: "expo.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+          once: true,
+        },
       });
-    }
-    requestAnimationFrame(() => {
-      animateToIndex(0, "forward");
-    });
-  };
-
-  const handlePrev = () => {
-    if (currentIndex <= 0) return;
-    const nextIdx = Math.max(0, currentIndex - 1);
-    const nextDir: "forward" | "backward" = nextIdx === 0 ? "forward" : "backward";
-    currentIndexRef.current = nextIdx;
-    setDirection(nextDir);
-    setCurrentIndex(nextIdx);
-    animateToIndex(nextIdx, "backward");
-  };
-
-  const handleNext = () => {
-    if (currentIndex >= maxIndex) return;
-    const nextIdx = Math.min(maxIndex, currentIndex + 1);
-    const nextDir: "forward" | "backward" = nextIdx >= maxIndex ? "backward" : "forward";
-    currentIndexRef.current = nextIdx;
-    setDirection(nextDir);
-    setCurrentIndex(nextIdx);
-    animateToIndex(nextIdx, "forward");
-  };
-
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  };
-
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
-    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
-      if (deltaX < 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
-    }
-    touchStartX.current = null;
-    touchStartY.current = null;
-  };
-
-  useEffect(() => {
-    if (selectedProject) {
-      stop();
-    } else {
-      start();
-    }
-  }, [selectedProject, stop, start]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const atStart = currentIndex <= 0;
-  const atEnd = currentIndex >= maxIndex;
-
-  // Dynamic orange highlight:
-  // Orange is on Right while advancing; once the end is reached, Orange switches to Left to return
-  const isLeftOrange = (atEnd && !atStart) || (direction === "backward" && !atStart);
-  const isRightOrange = !isLeftOrange && !atEnd;
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
       id="projects"
-      className="relative min-h-[calc(100dvh-4.5rem)] lg:h-[calc(100dvh-4.5rem)] lg:max-h-[calc(100dvh-4.5rem)] flex flex-col justify-center py-6 sm:py-8 lg:py-10 bg-[var(--bg-raised)] border-b border-[var(--line)] overflow-hidden"
+      ref={sectionRef}
+      className="relative py-16 sm:py-24 lg:py-28 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12 space-y-4 sm:space-y-6 flex flex-col justify-center">
-        
-        {/* Section Header + Filter Tabs + Prev/Next Circular Buttons */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-1">
-          <div className="space-y-2">
-            <span className="text-eyebrow text-[var(--accent)]">/ SHIPPED SYSTEMS</span>
-            <h2 className="text-h2 text-[var(--text)] tracking-tight">
-              Built for real users and real load
-            </h2>
-          </div>
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
+        {/* Top Stage: Heading + Filter Tabs vs Hairline Interactive System Core */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6 work-reveal">
+            <div className="space-y-3">
+              <span className="text-eyebrow text-[var(--accent)]">/ MY WORK</span>
+              <h2 className="text-h2 text-[var(--text)] tracking-tight">
+                Built for real users and real load
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+                Eight shipped web, mobile, AI, and relational database systems across national
+                hackathons, academic engineering, and client commissions.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-5">
             {/* Filter Tabs with Sliding Motion Underline */}
-            <div className="flex items-center gap-5 border-b border-[var(--line)] pb-1.5 overflow-x-auto">
+            <div className="flex flex-wrap items-center gap-5 border-b border-dashed border-[var(--line)] pb-2">
               {FILTERS.map((tab) => {
                 const isActive = activeFilter === tab;
+                const count =
+                  tab === "All"
+                    ? PROJECTS.length
+                    : PROJECTS.filter((p) => p.filterCategory === tab).length;
                 return (
                   <button
                     key={tab}
                     type="button"
                     onClick={() => handleFilterChange(tab)}
-                    className={`relative text-xs uppercase font-medium tracking-wider pb-1.5 transition-colors cursor-pointer ${
-                      isActive ? "text-[var(--text)] font-semibold" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    className={`relative pb-2 text-xs uppercase font-semibold tracking-[0.14em] transition-colors cursor-pointer ${
+                      isActive
+                        ? "text-[var(--text)]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
                     }`}
                   >
-                    <span>{tab}</span>
+                    <span>
+                      {tab}{" "}
+                      <span className="tabular-nums text-[var(--text-faint)]">({count})</span>
+                    </span>
                     {isActive && (
                       <motion.div
                         layoutId="project-filter-underline"
@@ -454,245 +313,274 @@ export default function Projects() {
                 );
               })}
             </div>
+          </div>
 
-            {/* Prev/Next Circular 56px Buttons: hidden on mobile, swipe used instead */}
-            <div className="hidden sm:flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handlePrev}
-                disabled={atStart}
-                aria-label="Previous system"
-                className={`group w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-                  isLeftOrange
-                    ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-press)] text-[var(--on-accent)] cursor-pointer hover:scale-105 active:scale-95"
-                    : atStart
-                    ? "border border-[var(--line)] text-[var(--text-faint)] opacity-45 cursor-not-allowed"
-                    : "border border-[var(--line-strong)] hover:border-[var(--text)] text-[var(--text)] cursor-pointer"
-                }`}
-              >
-                <ArrowLeft
-                  className={`w-5 h-5 transition-transform duration-200 ${
-                    !atStart ? "group-hover:-translate-x-1" : ""
-                  }`}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                disabled={atEnd}
-                aria-label="Next system"
-                className={`group w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center transition-all duration-300 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-                  isRightOrange
-                    ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-press)] text-[var(--on-accent)] cursor-pointer hover:scale-105 active:scale-95"
-                    : atEnd
-                    ? "border border-[var(--line)] text-[var(--text-faint)] opacity-45 cursor-not-allowed"
-                    : "border border-[var(--line-strong)] hover:border-[var(--text)] text-[var(--text)] cursor-pointer"
-                }`}
-              >
-                <ArrowRight
-                  className={`w-5 h-5 transition-transform duration-200 ${
-                    !atEnd ? "group-hover:translate-x-1" : ""
-                  }`}
-                />
-              </button>
-            </div>
+          <div className="lg:col-span-5 work-reveal">
+            <WorkArchitectureFigure activeFilter={activeFilter} />
           </div>
         </div>
 
-        {/* Animated Horizontal Systems Track with Touch Swipe */}
-        <div
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-          className="relative overflow-hidden border-y border-[var(--line)] select-none touch-pan-y"
-        >
-          {/* Top Hairline Progress Indicator */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-transparent z-10 pointer-events-none">
-            <div
-              className="h-full bg-[var(--accent)] transition-transform duration-500 ease-out origin-left"
-              style={{
-                transform: `scaleX(${maxIndex > 0 ? (currentIndex + 1) / (maxIndex + 1) : 1})`,
-              }}
-            />
-          </div>
+        {/* ================================================================
+            FEATURED SYSTEM SPOTLIGHT (ex8.tech "Recently Released" Band)
+           ================================================================ */}
+        {spotlight && (
+          <div className="work-reveal relative border-y border-dashed border-[var(--line)] py-8 sm:py-10">
+            {/* Faint Blueprint Wireframe Accent on Far Right Edge (desktop) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 180 260"
+              className="hidden xl:block pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-40 h-56 text-[var(--line)] opacity-35"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+            >
+              <rect x="30" y="20" width="140" height="220" strokeDasharray="4 4" />
+              <circle cx="100" cy="85" r="34" />
+              <circle cx="100" cy="85" r="14" strokeDasharray="3 3" />
+              <circle cx="100" cy="175" r="34" />
+              <circle cx="100" cy="175" r="14" strokeDasharray="3 3" />
+              <line x1="30" y1="130" x2="170" y2="130" strokeDasharray="4 4" />
+            </svg>
 
-          <div
-            ref={trackRef}
-            className="flex divide-x divide-[var(--line)] will-change-transform"
-          >
-            {filteredProjects.map((project, idx) => (
-              <article
-                key={project.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                onClick={() => setSelectedProject(project)}
-                className="w-full lg:w-1/2 flex-shrink-0 p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-3 sm:gap-4 cursor-pointer bg-[var(--bg-raised)] hover:bg-[var(--bg)]/60 transition-colors group"
-              >
-                <div className="space-y-3">
-                  {/* Top Row: Constrained Screenshot Plate */}
-                  <div className="system-plate relative h-[170px] sm:h-[190px] lg:h-[200px] w-full overflow-hidden border border-[var(--line)] bg-[var(--bg-sunken)]">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 540px"
-                      className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-
-                  {/* Header: Index + Category + Title */}
-                  <div className="space-y-1">
-                    <div className="system-anim-item flex items-center justify-between text-xs">
-                      <span className="text-eyebrow text-[var(--accent)]">
-                        {project.category}
-                      </span>
-                      <span className="font-bold tabular-nums text-[var(--text-muted)] group-hover:text-[var(--highlight)] transition-colors">
-                        {project.index}
-                      </span>
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="system-anim-item text-xs sm:text-sm text-[var(--text-muted)] line-clamp-1">
-                      {project.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Description */}
-                  <p className="system-anim-item text-xs sm:text-sm text-[var(--text-body)] leading-relaxed line-clamp-2">
-                    {project.description}
-                  </p>
-                </div>
-
-                {/* Footer: Stack & Expand Action */}
-                <div className="system-anim-item pt-2.5 border-t border-[var(--line)] flex items-center justify-between gap-4">
-                  <div className="text-xs text-[var(--text-faint)] truncate max-w-[70%]">
-                    <span className="text-[var(--text-muted)] font-medium">Stack: </span>
-                    <span>{project.tech.join(", ")}</span>
-                  </div>
-                  <span className="shrink-0 text-xs font-semibold tracking-wider uppercase text-[var(--accent)] group-hover:translate-x-1 transition-transform">
-                    Expand →
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left Vertical Label (desktop) + Framed Screenshot Plate */}
+              <div className="lg:col-span-6 flex items-stretch gap-5">
+                <div className="hidden sm:flex flex-col items-center justify-between py-1 shrink-0">
+                  <span className="vertical-rail-label text-[10px] font-semibold tracking-[0.22em] uppercase text-[var(--text-faint)]">
+                    FEATURED SYSTEM // {spotlight.index}
                   </span>
                 </div>
-              </article>
-            ))}
+
+                <div className="flex-1 space-y-3">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={spotlight.id}
+                      initial={{ opacity: 0.3, clipPath: "inset(0 12% 0 0)" }}
+                      animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
+                      exit={{ opacity: 0.3, clipPath: "inset(0 0 0 12%)" }}
+                      transition={{ duration: 0.36, ease: ease.out }}
+                      onClick={() => setDrawerProject(spotlight)}
+                      className="group relative aspect-[16/10] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] cursor-pointer"
+                    >
+                      <CornerTicks />
+                      <Image
+                        src={spotlight.image}
+                        alt={spotlight.title}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 560px"
+                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Quick Spotlight Switcher Strip */}
+                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                    <span className="tabular-nums">
+                      Spotlight{" "}
+                      <span className="text-[var(--highlight)] font-semibold">
+                        {String(spotlightIndex + 1).padStart(2, "0")}
+                      </span>{" "}
+                      / {String(filteredProjects.length).padStart(2, "0")}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => stepSpotlight(-1)}
+                        aria-label="Previous featured project"
+                        className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stepSpotlight(1)}
+                        aria-label="Next featured project"
+                        className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Structured Spec Rows & Dual CTAs */}
+              <div className="lg:col-span-6 space-y-5 lg:pr-8">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={spotlight.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25, ease: ease.out }}
+                    className="space-y-5"
+                  >
+                    <div className="space-y-2.5">
+                      <h3 className="text-h2 text-[var(--text)] tracking-tight uppercase">
+                        {spotlight.title}
+                      </h3>
+                      <div className="w-12 h-[2px] bg-[var(--accent)]" />
+                    </div>
+
+                    <dl className="space-y-2.5 text-xs sm:text-sm">
+                      <div className="flex items-start gap-2.5">
+                        <Layers className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                        <dt className="text-[var(--text-muted)] shrink-0">Category:</dt>
+                        <dd className="text-[var(--text)] font-medium">{spotlight.category}</dd>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <Cpu className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                        <dt className="text-[var(--text-muted)] shrink-0">Stack:</dt>
+                        <dd className="text-[var(--text)] font-medium">
+                          {spotlight.tech.join(", ")}
+                        </dd>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <GitBranch className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                        <dt className="text-[var(--text-muted)] shrink-0">Core:</dt>
+                        <dd className="text-[var(--text-body)]">{spotlight.highlights[0]}</dd>
+                      </div>
+
+                      <div className="flex items-start gap-2.5">
+                        <FileText className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                        <dt className="text-[var(--text-muted)] shrink-0">Summary:</dt>
+                        <dd className="text-[var(--text-body)] leading-relaxed">
+                          {spotlight.description}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="flex flex-wrap items-center gap-5 pt-2">
+                      <a
+                        href={spotlight.githubLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-2.5 px-5 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                      >
+                        <KineticText>View Repository</KineticText>
+                        <KineticArrow />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => setDrawerProject(spotlight)}
+                        className="group inline-flex items-center gap-2 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text)] hover:text-[var(--accent)] border-b border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                      >
+                        <KineticText>Detailed Information</KineticText>
+                        <KineticArrow glyph="→" />
+                      </button>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================================================================
+            OPEN 2-COLUMN DASHED SYSTEMS INDEX (Zero Hidden Carousels)
+           ================================================================ */}
+        <div className="space-y-5 work-reveal">
+          <div className="flex items-center justify-between">
+            <span className="text-eyebrow text-[var(--text-muted)]">
+              ALL SYSTEMS INDEX ({String(filteredProjects.length).padStart(2, "0")})
+            </span>
+            <span className="text-xs text-[var(--text-faint)]">
+              Click any system to open architectural dossier
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 border border-dashed border-[var(--line)] divide-y md:divide-y-0 md:gap-[1px] bg-[var(--line)]/45">
+            {filteredProjects.map((project) => {
+              const isSpotlight = spotlight?.id === project.id;
+              return (
+                <article
+                  key={project.id}
+                  onClick={() => setDrawerProject(project)}
+                  className={`group relative p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer transition-colors ${
+                    isSpotlight
+                      ? "bg-[var(--bg)]"
+                      : "bg-[var(--bg-raised)] hover:bg-[var(--bg)]"
+                  }`}
+                >
+                  <CornerTicks />
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+                        {project.category}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSpotlightId(project.id);
+                          }}
+                          className={`text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 border border-dashed transition-colors cursor-pointer ${
+                            isSpotlight
+                              ? "border-[var(--accent)] text-[var(--accent)]"
+                              : "border-[var(--line-strong)] text-[var(--text-faint)] hover:text-[var(--text)]"
+                          }`}
+                        >
+                          {isSpotlight ? "Spotlighted" : "Spotlight"}
+                        </button>
+                        <span className="text-xs font-bold tabular-nums text-[var(--text-muted)] group-hover:text-[var(--highlight)] transition-colors">
+                          {project.index}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className="relative w-28 sm:w-32 aspect-[16/10] shrink-0 overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)]">
+                        <Image
+                          src={project.image}
+                          alt={project.title}
+                          fill
+                          sizes="140px"
+                          className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="space-y-1 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
+                          {project.title}
+                        </h3>
+                        <p className="text-xs text-[var(--text-muted)] line-clamp-1">
+                          {project.subtitle}
+                        </p>
+                        <p className="text-xs text-[var(--text-body)] line-clamp-2 pt-1 leading-relaxed">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-4 text-xs">
+                    <span className="text-[var(--text-faint)] truncate">
+                      {project.tech.join(" · ")}
+                    </span>
+                    <span className="shrink-0 font-semibold uppercase tracking-[0.12em] text-[var(--accent)] inline-flex items-center gap-1.5">
+                      <KineticText>Dossier</KineticText>
+                      <KineticArrow glyph="→" />
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
-
       </div>
 
-      {/* In-Place Shared Layout / Modal Expand (Flat 92% --bg, zero blur) */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:p-10"
-            style={{ backgroundColor: "oklch(0.19 0.005 60 / 0.92)" }}
-            data-lenis-prevent
-          >
-            <motion.div
-              initial={{ scale: 0.98, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.98, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[var(--bg)] border border-[var(--line)] p-6 sm:p-10 space-y-6"
-            >
-              {/* Header */}
-              <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-5">
-                <div>
-                  <div className="text-eyebrow text-[var(--accent)]">
-                    {selectedProject.category} · {selectedProject.index}
-                  </div>
-                  <h3 className="text-h2 text-[var(--text)] tracking-tight mt-1">
-                    {selectedProject.title}
-                  </h3>
-                  <p className="text-sm text-[var(--text-muted)] mt-1">
-                    {selectedProject.subtitle}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  className="text-xs font-semibold uppercase tracking-wider px-3 py-1.5 border border-[var(--line)] text-[var(--text)] hover:border-[var(--text)] cursor-pointer"
-                >
-                  Close [ESC]
-                </button>
-              </div>
-
-              {/* Full Screenshot */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden border border-[var(--line)] bg-[var(--bg-sunken)]">
-                <Image
-                  src={selectedProject.image}
-                  alt={selectedProject.title}
-                  fill
-                  sizes="800px"
-                  className="object-cover object-top"
-                />
-              </div>
-
-              {/* Detailed Narrative */}
-              <div className="space-y-4">
-                <h4 className="text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]">
-                  Architecture & Systems Narrative
-                </h4>
-                <p className="text-sm sm:text-base text-[var(--text-body)] leading-relaxed">
-                  {selectedProject.longDescription}
-                </p>
-              </div>
-
-              {/* Architecture Highlights */}
-              <div className="space-y-2 border-t border-[var(--line)] pt-4">
-                <h4 className="text-xs uppercase font-semibold tracking-wider text-[var(--text-muted)]">
-                  Highlights
-                </h4>
-                <ul className="space-y-2">
-                  {selectedProject.highlights.map((h, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-body)]">
-                      <span className="text-[var(--accent)] select-none">—</span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Actions & Repositories */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-5">
-                <div className="text-xs text-[var(--text-faint)]">
-                  <span className="text-[var(--text-muted)] font-medium">Stack: </span>
-                  {selectedProject.tech.join(", ")}
-                </div>
-                <div className="flex items-center gap-3">
-                  <a
-                    href={selectedProject.githubLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold tracking-wider uppercase bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors cursor-pointer"
-                  >
-                    <span>View Repository</span>
-                    <span>↗</span>
-                  </a>
-                  {selectedProject.githubMobileLink && (
-                    <a
-                      href={selectedProject.githubMobileLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold tracking-wider uppercase border border-[var(--line)] text-[var(--text)] hover:border-[var(--text)] transition-colors cursor-pointer"
-                    >
-                      <span>Mobile Repo</span>
-                      <span>↗</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Redesigned Edge-Docked Slide-Over Architectural Dossier Drawer */}
+      <ProjectDrawer
+        project={drawerProject}
+        projects={filteredProjects}
+        onClose={() => setDrawerProject(null)}
+        onSelectProject={(p) => setDrawerProject(p)}
+      />
     </section>
   );
 }
