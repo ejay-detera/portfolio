@@ -3,10 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Mail } from "lucide-react";
+import { Mail, FileText } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { KineticText, KineticArrow } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { useResumeViewer } from "./ResumeDrawer";
 import { ease, dur } from "../lib/motion";
 
 export const NAV_SECTIONS = [
@@ -29,6 +30,7 @@ export default function Navbar() {
   const dotsStackRef = useRef<HTMLDivElement>(null);
 
   const { scrollTo, stop, start, subscribeScroll } = useSmoothScroll();
+  const { openResume } = useResumeViewer();
 
   const activeSection =
     NAV_SECTIONS.find((s) => s.id === activeId) ?? NAV_SECTIONS[0];
@@ -279,8 +281,18 @@ export default function Navbar() {
           </nav>
         </div>
 
-        {/* Bottom: Drawer Trigger + Social Quick Links */}
-        <div className="flex flex-col items-center gap-4">
+        {/* Bottom: Resume + Drawer Trigger + Social Quick Links */}
+        <div className="flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={openResume}
+            aria-label="Open Resume Viewer"
+            className="w-11 py-1.5 border border-dashed border-[var(--line)] hover:border-[var(--accent)] text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer flex items-center justify-center gap-1"
+          >
+            <FileText className="w-3 h-3" />
+            <span>CV</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setDrawerOpen((prev) => !prev)}
@@ -480,8 +492,18 @@ export default function Navbar() {
                 })}
               </div>
 
-              <div className="px-6 sm:px-8 py-5 border-t border-dashed border-[var(--line)] flex items-center justify-between text-xs text-[var(--text-muted)] shrink-0">
-                <span>edetera41@gmail.com</span>
+              <div className="px-6 sm:px-8 py-5 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-3 text-xs text-[var(--text-muted)] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    openResume();
+                  }}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>View Resume ↗</span>
+                </button>
                 <span>PUP QC · BSIT</span>
               </div>
             </motion.nav>
