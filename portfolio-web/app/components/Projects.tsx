@@ -287,7 +287,7 @@ export default function Projects() {
       <section
         id="projects"
         ref={spotlightRef}
-        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
+        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
       >
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
           {/* Top Stage: Heading + Filter Tabs vs Free-Floating Hairline Core */}
@@ -502,7 +502,7 @@ export default function Projects() {
       <section
         id="systems-index"
         ref={indexRef}
-        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
+        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
       >
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8">
           {/* Compact Header Row */}
@@ -545,8 +545,8 @@ export default function Projects() {
                   onClick={() => setDrawerProject(project)}
                   className={`index-card-reveal group relative hover:z-20 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 cursor-pointer hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0 ${
                     isSpotlight
-                      ? "bg-[var(--bg-raised)]"
-                      : "bg-[var(--bg)] hover:bg-[var(--bg-raised)]"
+                      ? "bg-[var(--bg)]"
+                      : "bg-[var(--bg-raised)] hover:bg-[var(--bg)]"
                   }`}
                 >
                   <CornerTicks />

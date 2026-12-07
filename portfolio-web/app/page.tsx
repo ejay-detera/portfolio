@@ -24,8 +24,8 @@ export default function Home() {
 
         <main className="flex-grow">
           <Hero />
-          <Projects />
           <About />
+          <Projects />
           <Skills />
           <Experience />
           <Certificates />

@@ -12,7 +12,7 @@ export default function WorkArchitectureFigure({
   activeFilter: WorkFilter;
 }) {
   return (
-    <div className="w-full max-w-[360px] lg:max-w-[min(100%,34vh)] mx-auto hairline-surface-raised">
+    <div className="w-full max-w-[360px] lg:max-w-[min(100%,34vh)] mx-auto hairline-surface-base">
       <AnimatePresence mode="wait">
         <motion.div
           key={activeFilter}

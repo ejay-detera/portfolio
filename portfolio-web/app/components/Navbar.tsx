@@ -24,9 +24,9 @@ import { ease, dur, spring } from "../lib/motion";
 
 export const NAV_SECTIONS = [
   { id: "home", code: "01", label: "Home", summary: "Overview & 3D CRT display", icon: Home },
-  { id: "projects", code: "02", label: "My Work", summary: "Featured project spotlight", icon: Briefcase },
-  { id: "systems-index", code: "03", label: "Systems", summary: "All 8 shipped software builds", icon: LayoutGrid },
-  { id: "about", code: "04", label: "About Me", summary: "Background & engineering metrics", icon: User },
+  { id: "about", code: "02", label: "About Me", summary: "Background & engineering metrics", icon: User },
+  { id: "projects", code: "03", label: "My Work", summary: "Featured project spotlight", icon: Briefcase },
+  { id: "systems-index", code: "04", label: "Systems", summary: "All 8 shipped software builds", icon: LayoutGrid },
   { id: "skills", code: "05", label: "Skills", summary: "Full-stack capability matrix", icon: Cpu },
   { id: "experience", code: "06", label: "Experience", summary: "5 roles & PUP QC BSIT", icon: GitBranch },
   { id: "credentials", code: "07", label: "Credentials", summary: "7 verified certifications", icon: Award },
