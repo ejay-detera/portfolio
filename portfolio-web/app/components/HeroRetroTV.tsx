@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Power, Tv } from "lucide-react";
+import { Tv } from "lucide-react";
 
-type ChannelMode = "off" | "ch1" | "ch2" | "ch3";
+type ChannelMode = "ch1" | "ch2" | "ch3" | "off";
 
 const CHANNELS: {
   id: Exclude<ChannelMode, "off">;
@@ -18,10 +18,10 @@ const CHANNELS: {
   {
     id: "ch1",
     code: "CH 01",
-    tag: "SIGNAL LOCKED",
+    tag: "LIVE SIGNAL",
     line1: "SOFTWARE",
     line2: "ENGINEER",
-    footer: "E-JAY P. DETERA · FULL-STACK",
+    footer: "E-JAY P. DETERA · CLICK TV",
   },
   {
     id: "ch2",
@@ -37,15 +37,15 @@ const CHANNELS: {
     tag: "AFFILIATION",
     line1: "PUP QC · BSIT",
     line2: "GDG CO-LEAD",
-    footer: "SHIPPING PRODUCTION SYSTEMS",
+    footer: "PRODUCTION SYSTEMS BUILDER",
   },
 ];
 
 const NEXT_CHANNEL: Record<ChannelMode, ChannelMode> = {
-  off: "ch1",
   ch1: "ch2",
   ch2: "ch3",
   ch3: "off",
+  off: "ch1",
 };
 
 function drawCrtScreen(
@@ -53,42 +53,37 @@ function drawCrtScreen(
   w: number,
   h: number,
   mode: ChannelMode,
-  transitionProgress: number, // 0..1 during ignition/shutoff/channel burst
+  transitionProgress: number,
   isTurningOff: boolean,
   tick: number
 ) {
-  // Base dark phosphor surface
   ctx.fillStyle = "#100f0e";
   ctx.fillRect(0, 0, w, h);
 
   if (mode === "off" && !isTurningOff) {
-    // Subtle dark glass phosphor reflection + blinking amber standby dot
     const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 16, w * 0.5, h * 0.5, w * 0.65);
     grad.addColorStop(0, "rgba(48, 44, 40, 0.42)");
     grad.addColorStop(1, "rgba(12, 11, 10, 0.95)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle alignment crosshair
     ctx.strokeStyle = "rgba(245, 242, 235, 0.08)";
     ctx.lineWidth = 1;
     ctx.strokeRect(36, 36, w - 72, h - 72);
 
-    // Standby indicator
     const pulseOn = Math.floor(tick / 6) % 2 === 0;
     ctx.fillStyle = pulseOn ? "#f97316" : "rgba(249, 115, 22, 0.25)";
     ctx.beginPath();
     ctx.arc(62, h - 54, 5, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "rgba(245, 242, 235, 0.55)";
-    ctx.font = '600 16px "Hanken Grotesk", sans-serif';
+    ctx.fillStyle = "rgba(245, 242, 235, 0.62)";
+    ctx.font = '600 17px "Hanken Grotesk", sans-serif';
     ctx.textAlign = "left";
-    ctx.fillText("STANDBY  //  CLICK TV TO POWER ON", 78, h - 49);
+    ctx.fillText("STANDBY · CLICK TV TO POWER ON", 78, h - 48);
     return;
   }
 
-  // CRT shutoff beam collapse
   if (isTurningOff) {
     const collapse = Math.max(0.015, 1 - transitionProgress);
     const beamH = h * collapse;
@@ -98,66 +93,55 @@ function drawCrtScreen(
     return;
   }
 
-  // CRT warm-up vertical expand & static burst
   const openScale = Math.min(1, transitionProgress * 1.4);
   ctx.save();
   ctx.translate(0, h / 2);
   ctx.scale(1, Math.max(0.03, openScale));
   ctx.translate(0, -h / 2);
 
-  // Phosphor glow backdrop
   const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.65);
   bgGrad.addColorStop(0, "#231e19");
   bgGrad.addColorStop(1, "#11100f");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, w, h);
 
-  // Outer dashed CRT frame
-  ctx.strokeStyle = "rgba(249, 115, 22, 0.45)";
+  ctx.strokeStyle = "rgba(249, 115, 22, 0.42)";
   ctx.lineWidth = 2;
-  ctx.setLineDash([6, 6]);
   ctx.strokeRect(32, 32, w - 64, h - 64);
-  ctx.setLineDash([]);
 
   const active = CHANNELS.find((c) => c.id === mode) ?? CHANNELS[0];
 
-  // Top telemetry bar
   ctx.fillStyle = "#f97316";
   ctx.font = '700 18px "Hanken Grotesk", sans-serif';
   ctx.textAlign = "left";
-  ctx.fillText(`${active.code}  //  ${active.tag}`, 52, 72);
+  ctx.fillText(`${active.code} · ${active.tag}`, 52, 72);
 
   ctx.fillStyle = "#fbd33b";
   ctx.textAlign = "right";
   ctx.fillText("60HZ · LIVE", w - 52, 72);
 
-  // Main headline inside CRT
   ctx.textAlign = "center";
   ctx.fillStyle = "#f5f2eb";
-  ctx.font = '700 56px "Hanken Grotesk", sans-serif';
+  ctx.font = '700 58px "Hanken Grotesk", sans-serif';
   ctx.fillText(active.line1, w / 2, h / 2 - 12);
 
   ctx.fillStyle = "#f97316";
-  ctx.font = '700 54px "Hanken Grotesk", sans-serif';
+  ctx.font = '700 56px "Hanken Grotesk", sans-serif';
   ctx.fillText(active.line2, w / 2, h / 2 + 48);
 
-  // Dandelion accent underline bar
   ctx.fillStyle = "#fbd33b";
   ctx.fillRect(w / 2 - 44, h / 2 + 72, 88, 4);
 
-  // Bottom broadcast footer
   ctx.fillStyle = "rgba(245, 242, 235, 0.72)";
   ctx.font = '600 16px "Hanken Grotesk", sans-serif';
   ctx.textAlign = "left";
   ctx.fillText(active.footer, 52, h - 52);
 
-  // Blinking cursor block
   if (Math.floor(tick / 4) % 2 === 0) {
     ctx.fillStyle = "#fbd33b";
     ctx.fillRect(w - 66, h - 66, 12, 16);
   }
 
-  // Static snow noise burst during first 45% of channel switch
   if (transitionProgress < 0.55) {
     const burst = 1 - transitionProgress / 0.55;
     ctx.fillStyle = `rgba(245, 242, 235, ${(0.28 * burst).toFixed(2)})`;
@@ -169,7 +153,6 @@ function drawCrtScreen(
     }
   }
 
-  // CRT horizontal scanlines
   ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
   for (let y = 0; y < h; y += 4) {
     ctx.fillRect(0, y, w, 1.5);
@@ -182,11 +165,11 @@ export default function HeroRetroTV() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
 
-  const [channel, setChannel] = useState<ChannelMode>("off");
+  const [channel, setChannel] = useState<ChannelMode>("ch1");
   const [loaded, setLoaded] = useState(false);
   const [webglError, setWebglError] = useState(false);
 
-  const channelRef = useRef<ChannelMode>("off");
+  const channelRef = useRef<ChannelMode>("ch1");
   const transitionRef = useRef<{ progress: number; turningOff: boolean; active: boolean }>({
     progress: 1,
     turningOff: false,
@@ -196,9 +179,9 @@ export default function HeroRetroTV() {
   const redrawDirtyRef = useRef(true);
   const buttonMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
-  const cycleChannel = useCallback((forced?: ChannelMode) => {
+  const cycleChannel = useCallback(() => {
     const prev = channelRef.current;
-    const next = forced ?? NEXT_CHANNEL[prev];
+    const next = NEXT_CHANNEL[prev];
     channelRef.current = next;
     setChannel(next);
 
@@ -233,42 +216,40 @@ export default function HeroRetroTV() {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(host.clientWidth || 460, host.clientHeight || 420);
+    renderer.setSize(host.clientWidth || 560, host.clientHeight || 560);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.18;
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       34,
-      (host.clientWidth || 460) / (host.clientHeight || 420),
+      (host.clientWidth || 560) / (host.clientHeight || 560),
       0.1,
       50
     );
-    camera.position.set(0, 0.1, 5.55);
+    camera.position.set(0, 0.08, 4.35);
 
-    // Dark-studio 3-point lighting tailored to #171615 + orange rim
-    const ambient = new THREE.AmbientLight(0xf5f2eb, 0.85);
+    const ambient = new THREE.AmbientLight(0xf5f2eb, 0.9);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.3);
     keyLight.position.set(-2.6, 3.4, 4.2);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xc8c2b8, 0.9);
+    const fillLight = new THREE.DirectionalLight(0xc8c2b8, 0.95);
     fillLight.position.set(3.2, -1.2, 2.8);
     scene.add(fillLight);
 
-    const orangeRim = new THREE.PointLight(0xf97316, 4.2, 12);
+    const orangeRim = new THREE.PointLight(0xf97316, 4.4, 12);
     orangeRim.position.set(2.5, 1.4, -1.2);
     scene.add(orangeRim);
 
     const pivot = new THREE.Group();
     scene.add(pivot);
 
-    // Offscreen 2D canvas -> Three CanvasTexture for the CRT screen
     const screenCanvas = document.createElement("canvas");
     screenCanvas.width = 640;
     screenCanvas.height = 480;
@@ -299,7 +280,6 @@ export default function HeroRetroTV() {
             : obj.material?.name ?? "";
 
           if (matName === "glassBack" || /glassBack/i.test(obj.name)) {
-            // Remap UV attribute cleanly to [0..1] from local (x, z) coordinates
             const pos = obj.geometry.getAttribute("position");
             const uv = obj.geometry.getAttribute("uv");
             if (pos && uv) {
@@ -310,9 +290,7 @@ export default function HeroRetroTV() {
               for (let i = 0; i < pos.count; i++) {
                 const px = pos.getX(i);
                 const pz = pos.getZ(i);
-                const u = (px - bb.min.x) / spanX;
-                const v = (pz - bb.min.z) / spanZ;
-                uv.setXY(i, u, v);
+                uv.setXY(i, (px - bb.min.x) / spanX, (pz - bb.min.z) / spanZ);
               }
               uv.needsUpdate = true;
             }
@@ -336,14 +314,13 @@ export default function HeroRetroTV() {
               roughness: 0.35,
               metalness: 0.1,
               emissive: new THREE.Color(0xf97316),
-              emissiveIntensity: 0.15,
+              emissiveIntensity: 1.2,
             });
             buttonMatRef.current = mat;
             obj.material = mat;
           }
         });
 
-        // Normalize bounding box & center onto pivot so full TV + antennas frame cleanly
         root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
         const size = new THREE.Vector3();
@@ -352,14 +329,13 @@ export default function HeroRetroTV() {
         box.getCenter(center);
 
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale = 2.05 / maxDim;
+        const scale = 2.48 / maxDim;
         root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -center.y * scale - 0.02, -center.z * scale);
+        root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
         pivot.add(root);
         tvGroup = root;
-        // Slight heroic starting angle
-        pivot.rotation.set(0.06, -0.22, 0);
+        pivot.rotation.set(0.05, -0.2, 0);
         setLoaded(true);
       },
       undefined,
@@ -368,7 +344,6 @@ export default function HeroRetroTV() {
       }
     );
 
-    // Resize observer
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
@@ -380,7 +355,6 @@ export default function HeroRetroTV() {
     });
     resizeObserver.observe(host);
 
-    // Pointer tilt tracking (desktop fine-pointer)
     let pointerX = 0;
     let pointerY = 0;
     const onPointerMove = (e: PointerEvent) => {
@@ -396,7 +370,6 @@ export default function HeroRetroTV() {
     wrapper.addEventListener("pointermove", onPointerMove);
     wrapper.addEventListener("pointerleave", onPointerLeave);
 
-    // Click raycasting on the canvas
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
@@ -406,7 +379,7 @@ export default function HeroRetroTV() {
     };
     const onPointerUp = (e: PointerEvent) => {
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 8) return; // ignore drags
+      if (dist > 8) return;
       const rect = renderer.domElement.getBoundingClientRect();
       ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -419,7 +392,6 @@ export default function HeroRetroTV() {
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
-    // Offscreen + tab-visibility auto-pause
     let inView = true;
     let tabVisible = !document.hidden;
     let rafId: number | null = null;
@@ -436,7 +408,6 @@ export default function HeroRetroTV() {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      // Update CRT ignition / shutoff progress
       if (transitionRef.current.active) {
         transitionRef.current.progress = Math.min(1, transitionRef.current.progress + dt * 3.1);
         redrawDirtyRef.current = true;
@@ -446,7 +417,6 @@ export default function HeroRetroTV() {
         }
       }
 
-      // Redraw CRT canvas on tick (~8fps for cursor blink / standby pulse) or when dirty
       tickAccumulator += dt;
       if (tickAccumulator >= 0.13) {
         tickAccumulator = 0;
@@ -468,7 +438,6 @@ export default function HeroRetroTV() {
         redrawDirtyRef.current = false;
       }
 
-      // Button glow + recoil kick
       if (buttonMatRef.current) {
         const targetGlow = channelRef.current === "off" ? 0.15 : 1.35;
         buttonMatRef.current.emissiveIntensity +=
@@ -478,10 +447,9 @@ export default function HeroRetroTV() {
       clickKickRef.current *= Math.pow(0.015, dt);
       if (clickKickRef.current < 0.005) clickKickRef.current = 0;
 
-      // Smooth damped tilt & gentle ambient float
       const t = now * 0.001;
-      const idleRotY = reducedMotion ? -0.22 : -0.22 + Math.sin(t * 0.65) * 0.09;
-      const idleRotX = reducedMotion ? 0.06 : 0.06 + Math.cos(t * 0.5) * 0.03;
+      const idleRotY = reducedMotion ? -0.2 : -0.2 + Math.sin(t * 0.65) * 0.09;
+      const idleRotX = reducedMotion ? 0.05 : 0.05 + Math.cos(t * 0.5) * 0.03;
       const targetRotY = idleRotY + pointerX * 0.28;
       const targetRotX = idleRotX + pointerY * 0.14 + clickKickRef.current * 0.08;
       const targetPosY = reducedMotion ? 0 : Math.sin(t * 1.1) * 0.035;
@@ -547,32 +515,25 @@ export default function HeroRetroTV() {
   const activeChannel = CHANNELS.find((c) => c.id === channel);
 
   return (
-    <div ref={wrapperRef} className="relative w-full flex flex-col items-center select-none">
-      {/* 3D Canvas Stage */}
-      <div className="relative w-full h-[300px] sm:h-[380px] lg:h-[440px]">
-        {/* Architectural Dashed Framing Crosshairs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-4 border border-dashed border-[var(--line)]/60"
-        />
-
+    <div ref={wrapperRef} className="relative w-full select-none">
+      <div className="relative w-full h-[380px] sm:h-[460px] lg:h-[580px]">
         {!loaded && !webglError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs uppercase tracking-[0.18em] text-[var(--text-faint)]">
-            <Tv className="w-5 h-5 text-[var(--accent)] animate-pulse" />
-            <span>Initializing CRT Hardware…</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs uppercase tracking-[0.16em] text-[var(--text-faint)]">
+            <Tv className="w-6 h-6 text-[var(--accent)] animate-pulse" />
+            <span>Loading CRT</span>
           </div>
         )}
 
         {webglError ? (
           <button
             type="button"
-            onClick={() => cycleChannel()}
-            className="absolute inset-6 border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] flex flex-col items-center justify-center p-6 text-center cursor-pointer"
+            onClick={cycleChannel}
+            className="w-full h-full flex flex-col items-center justify-center p-6 text-center cursor-pointer"
           >
             <span className="text-eyebrow text-[var(--accent)] mb-2">
-              {activeChannel ? `${activeChannel.code} // LIVE` : "CRT STANDBY"}
+              {activeChannel ? `${activeChannel.code} · LIVE` : "STANDBY"}
             </span>
-            <span className="text-2xl sm:text-3xl font-bold text-[var(--text)]">
+            <span className="text-3xl sm:text-4xl font-bold text-[var(--text)]">
               {activeChannel ? `${activeChannel.line1} ${activeChannel.line2}` : "CLICK TO POWER ON"}
             </span>
           </button>
@@ -581,7 +542,11 @@ export default function HeroRetroTV() {
             ref={canvasHostRef}
             role="button"
             tabIndex={0}
-            aria-label="Interactive 3D Retro TV — click to power on or switch channels"
+            aria-label={
+              activeChannel
+                ? `3D Retro TV showing ${activeChannel.line1} ${activeChannel.line2}. Click to switch channel.`
+                : "3D Retro TV on standby. Click to power on."
+            }
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -591,51 +556,6 @@ export default function HeroRetroTV() {
             className="w-full h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           />
         )}
-      </div>
-
-      {/* Hardware Telemetry & Accessible Channel Controls */}
-      <div className="w-full max-w-[440px] mt-2 px-4 py-2.5 border border-dashed border-[var(--line)] bg-[var(--bg-sunken)] flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => cycleChannel()}
-          className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-        >
-          <Power
-            className={`w-3.5 h-3.5 transition-colors ${
-              channel === "off" ? "text-[var(--accent)]" : "text-[var(--highlight)]"
-            }`}
-          />
-          <span>{channel === "off" ? "Power On TV" : `${activeChannel?.code} · Next`}</span>
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          {CHANNELS.map((ch) => {
-            const isOn = channel === ch.id;
-            return (
-              <button
-                key={ch.id}
-                type="button"
-                onClick={() => cycleChannel(ch.id)}
-                className={`px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums border transition-colors cursor-pointer ${
-                  isOn
-                    ? "bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]"
-                    : "border-dashed border-[var(--line-strong)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--text)]"
-                }`}
-              >
-                {ch.code.replace("CH ", "")}
-              </button>
-            );
-          })}
-          {channel !== "off" && (
-            <button
-              type="button"
-              onClick={() => cycleChannel("off")}
-              className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] border border-dashed border-[var(--line)] text-[var(--text-faint)] hover:text-[var(--text)] cursor-pointer"
-            >
-              OFF
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

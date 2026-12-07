@@ -152,7 +152,7 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="space-y-3">
-                      <div className="text-eyebrow text-[var(--accent)]">/ EXPERIENCE</div>
+                      <div className="text-eyebrow text-[var(--accent)]">Experience</div>
                       <ul className="space-y-2.5 border-l border-dashed border-[var(--line-strong)] pl-4">
                         <li>
                           <strong className="text-[var(--text)]">Software Development Co-Lead</strong> — Google Developer Groups on Campus PUP{" "}
@@ -178,19 +178,19 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-eyebrow text-[var(--accent)]">/ EDUCATION</div>
+                      <div className="text-eyebrow text-[var(--accent)]">Education</div>
                       <p>
                         <strong className="text-[var(--text)]">Polytechnic University of the Philippines – Quezon City Campus</strong> — BS Information Technology (2023 – 2027)
                       </p>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-eyebrow text-[var(--accent)]">/ SELECTED SYSTEMS</div>
+                      <div className="text-eyebrow text-[var(--accent)]">Selected Systems</div>
                       <p>Floodguard · ReliefChain · Memolink · LoreForge · AiGO · MareKwenta POS · Cyperus · TrustMart</p>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-eyebrow text-[var(--accent)]">/ REFERENCES</div>
+                      <div className="text-eyebrow text-[var(--accent)]">References</div>
                       <p>Carlos Jerico Dela Torre (CTO, Google Developers Group) · Vanessa Reuteras (President, Commonwealth Information Society)</p>
                     </div>
                   </div>

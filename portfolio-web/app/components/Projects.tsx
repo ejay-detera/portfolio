@@ -269,7 +269,7 @@ export default function Projects() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-6 work-reveal">
             <div className="space-y-3">
-              <span className="text-eyebrow text-[var(--accent)]">/ MY WORK</span>
+              <span className="text-eyebrow text-[var(--accent)]">My Work</span>
               <h2 className="text-h2 text-[var(--text)] tracking-tight">
                 Built for real users and real load
               </h2>
@@ -347,7 +347,7 @@ export default function Projects() {
               <div className="lg:col-span-6 flex items-stretch gap-5">
                 <div className="hidden sm:flex flex-col items-center justify-between py-1 shrink-0">
                   <span className="vertical-rail-label text-[10px] font-semibold tracking-[0.22em] uppercase text-[var(--text-faint)]">
-                    FEATURED SYSTEM // {spotlight.index}
+                    Featured System · {spotlight.index}
                   </span>
                 </div>
 
@@ -488,7 +488,7 @@ export default function Projects() {
               ALL SYSTEMS INDEX ({String(filteredProjects.length).padStart(2, "0")})
             </span>
             <span className="text-xs text-[var(--text-faint)]">
-              Click any system to open architectural dossier
+              Click any system to inspect full details
             </span>
           </div>
 

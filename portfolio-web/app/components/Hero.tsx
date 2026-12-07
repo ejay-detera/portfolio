@@ -13,11 +13,8 @@ import { useResumeViewer } from "./ResumeDrawer";
 const HeroRetroTV = dynamic(() => import("./HeroRetroTV"), {
   ssr: false,
   loading: () => (
-    <div className="w-full flex flex-col items-center">
-      <div className="w-full h-[300px] sm:h-[380px] lg:h-[440px] border border-dashed border-[var(--line)]/60 flex items-center justify-center text-xs uppercase tracking-[0.18em] text-[var(--text-faint)]">
-        Loading 3D CRT…
-      </div>
-      <div className="w-full max-w-[440px] h-[42px] mt-2 border border-dashed border-[var(--line)] bg-[var(--bg-sunken)]" />
+    <div className="w-full h-[380px] sm:h-[460px] lg:h-[580px] flex items-center justify-center text-xs uppercase tracking-[0.16em] text-[var(--text-faint)]">
+      Loading 3D CRT…
     </div>
   ),
 });
@@ -83,20 +80,19 @@ export default function Hero() {
     <section
       id="home"
       ref={containerRef}
-      className="relative min-h-[calc(100dvh-4rem)] lg:min-h-dvh flex flex-col justify-center py-10 sm:py-14 lg:py-16 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="relative min-h-[calc(100dvh-4rem)] lg:h-dvh flex flex-col justify-center py-8 lg:py-0 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-center">
         {/* Left Column: Editorial Headline & Primary Actions */}
-        <div className="lg:col-span-6 space-y-6 sm:space-y-7 z-10">
+        <div className="lg:col-span-5 space-y-5 sm:space-y-6 z-10">
           <div className="space-y-3">
             <div
               ref={(el) => {
                 metaRefs.current[0] = el;
               }}
-              className="flex items-center gap-3"
             >
               <span className="text-eyebrow text-[var(--accent)]">
-                E-JAY P. DETERA · PORTFOLIO
+                E-jay P. Detera · Software Engineer
               </span>
             </div>
             <div ref={ruleRef} className="w-16 h-[3px] bg-[var(--accent)]" />
@@ -122,8 +118,8 @@ export default function Hero() {
               metaRefs.current[1] = el;
             }}
           >
-            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[44ch] leading-relaxed">
-              Full-stack developer and PUP QC BSIT student architecting clear, user-friendly, and
+            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[42ch] leading-relaxed">
+              Software engineer and PUP QC BSIT student building clear, user-friendly, and
               production-tested applications across web, mobile, and relational databases.
             </p>
           </div>
@@ -132,7 +128,7 @@ export default function Hero() {
             ref={(el) => {
               metaRefs.current[2] = el;
             }}
-            className="flex flex-wrap items-center gap-5 pt-1"
+            className="flex flex-wrap items-center gap-4 pt-1"
           >
             <MagneticWrap>
               <button
@@ -207,8 +203,8 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Column: Interactive Clickable 3D Retro CRT TV */}
-        <div ref={tvStageRef} className="lg:col-span-6 z-10">
+        {/* Right Column: Large Free-Floating Interactive 3D Retro CRT TV */}
+        <div ref={tvStageRef} className="lg:col-span-7 z-10">
           <HeroRetroTV />
         </div>
       </div>
