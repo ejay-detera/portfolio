@@ -46,7 +46,7 @@ export default function Navbar() {
   const activeSection =
     NAV_SECTIONS.find((s) => s.id === activeId) ?? NAV_SECTIONS[0];
 
-  // Zero-layout-thrash active section tracking via IntersectionObserver
+  // Track active section by largest visible pixel height in viewport (prevents shorter sections stealing active state)
   useEffect(() => {
     const elements = NAV_SECTIONS.map((s) => document.getElementById(s.id)).filter(
       Boolean
@@ -54,18 +54,21 @@ export default function Navbar() {
 
     if (!elements.length) return;
 
-    const ratios = new Map<string, number>();
+    const visiblePx = new Map<string, number>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+          visiblePx.set(
+            entry.target.id,
+            entry.isIntersecting ? entry.intersectionRect.height : 0
+          );
         }
         let bestId = "";
-        let bestScore = 0;
+        let bestHeight = 0;
         for (const sec of NAV_SECTIONS) {
-          const score = ratios.get(sec.id) ?? 0;
-          if (score > bestScore) {
-            bestScore = score;
+          const h = visiblePx.get(sec.id) ?? 0;
+          if (h > bestHeight) {
+            bestHeight = h;
             bestId = sec.id;
           }
         }
@@ -74,8 +77,7 @@ export default function Navbar() {
         }
       },
       {
-        rootMargin: "-15% 0px -30% 0px",
-        threshold: [0, 0.15, 0.35, 0.6, 0.85],
+        threshold: [0, 0.1, 0.25, 0.4, 0.6, 0.8, 1],
       }
     );
 
@@ -171,11 +173,12 @@ export default function Navbar() {
         : id;
     setActiveId(fallbackTarget);
     setDrawerOpen(false);
-    // Resume Lenis immediately and scroll smoothly to target
+    // Resume Lenis after drawer unmount effect and scroll smoothly to section top
     start();
-    requestAnimationFrame(() => {
-      scrollTo(`#${fallbackTarget}`, { offset: 0, duration: 1.05 });
-    });
+    window.setTimeout(() => {
+      start();
+      scrollTo(`#${fallbackTarget}`, { offset: 0, duration: 1.0 });
+    }, 35);
   };
 
   return (
@@ -194,9 +197,12 @@ export default function Navbar() {
           {/* Top: Brand Mark */}
           <button
             type="button"
-            onClick={() => handleNavClick("home")}
+            onClick={(e) => {
+              if (e.detail > 0) e.currentTarget.blur();
+              handleNavClick("home");
+            }}
             aria-label="Back to top — E-jay Detera"
-            className="group relative w-9 h-9 rounded-xl flex items-center justify-center hover:bg-[var(--bg-raised)] transition-colors cursor-pointer"
+            className="group relative w-9 h-9 rounded-xl flex items-center justify-center hover:bg-[var(--bg-raised)] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] transition-colors cursor-pointer"
           >
             <Image
               src="/EJ-LOGO.png"
@@ -225,9 +231,13 @@ export default function Navbar() {
                 <button
                   key={sec.id}
                   type="button"
-                  onClick={() => handleNavClick(sec.id)}
+                  onClick={(e) => {
+                    if (e.detail > 0) e.currentTarget.blur();
+                    handleNavClick(sec.id);
+                  }}
                   aria-label={sec.label}
-                  className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${isActive
+                  aria-current={isActive ? "location" : undefined}
+                  className={`group relative w-9 h-9 rounded-xl flex items-center justify-center focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] transition-colors cursor-pointer ${isActive
                     ? "text-[var(--on-accent)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-raised)]"
                     }`}
@@ -259,9 +269,12 @@ export default function Navbar() {
           {/* Utility Actions: Resume Viewer + Whole Menu Toggle */}
           <button
             type="button"
-            onClick={openResume}
+            onClick={(e) => {
+              if (e.detail > 0) e.currentTarget.blur();
+              openResume();
+            }}
             aria-label="Open Resume Viewer"
-            className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--highlight)] hover:bg-[var(--bg-raised)] transition-colors cursor-pointer"
+            className="group relative w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--highlight)] hover:bg-[var(--bg-raised)] focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] transition-colors cursor-pointer"
           >
             <FileText className="w-4 h-4 stroke-[1.9]" />
             <span
@@ -274,10 +287,13 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={() => setDrawerOpen((prev) => !prev)}
+            onClick={(e) => {
+              if (e.detail > 0) e.currentTarget.blur();
+              setDrawerOpen((prev) => !prev);
+            }}
             aria-expanded={drawerOpen}
             aria-label={drawerOpen ? "Close full menu" : "Open full menu"}
-            className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${drawerOpen
+            className={`group relative w-9 h-9 rounded-xl flex items-center justify-center focus:outline-none focus-visible:outline-2 focus-visible:outline-[var(--accent)] transition-colors cursor-pointer ${drawerOpen
               ? "bg-[var(--accent)] text-[var(--on-accent)]"
               : "text-[var(--text)] bg-[var(--bg-raised)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
               }`}

@@ -29,9 +29,6 @@ const METRICS = [
 
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
-  const portraitWrapRef = useRef<HTMLDivElement>(null);
-  const portraitImgRef = useRef<HTMLDivElement>(null);
-  const wireframeRef = useRef<SVGSVGElement>(null);
   const statRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const { scrollTo } = useSmoothScroll();
   const { openResume } = useResumeViewer();
@@ -39,95 +36,29 @@ export default function About() {
   useGSAP(
     () => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+      if (reduced) return;
 
-      if (!reduced) {
-        if (portraitWrapRef.current) {
-          gsap.from(portraitWrapRef.current, {
-            clipPath: "inset(14% 0% 0% 0%)",
-            opacity: 0,
-            duration: 0.9,
-            ease: "expo.out",
-            clearProps: "clipPath",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 78%",
-              once: true,
-            },
-          });
-        }
-
-        gsap.from(".about-reveal", {
-          y: 20,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.07,
-          ease: "expo.out",
-          clearProps: "transform",
+      METRICS.forEach((metric, idx) => {
+        const el = statRefs.current[idx];
+        if (!el) return;
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: metric.target,
+          duration: 0.85,
+          ease: "power2.out",
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 78%",
+            trigger: el,
+            start: "top 90%",
             once: true,
           },
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.val)}${metric.suffix}`;
+          },
+          onComplete: () => {
+            el.textContent = `${metric.target}${metric.suffix}`;
+          },
         });
-
-        METRICS.forEach((metric, idx) => {
-          const el = statRefs.current[idx];
-          if (!el) return;
-          const counter = { val: 0 };
-          gsap.to(counter, {
-            val: metric.target,
-            duration: 0.85,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 90%",
-              once: true,
-            },
-            onUpdate: () => {
-              el.textContent = `${Math.round(counter.val)}${metric.suffix}`;
-            },
-            onComplete: () => {
-              el.textContent = `${metric.target}${metric.suffix}`;
-            },
-          });
-        });
-      }
-
-      const stage = portraitWrapRef.current;
-      const imgLayer = portraitImgRef.current;
-      const wireLayer = wireframeRef.current;
-
-      if (stage && imgLayer && wireLayer && isFinePointer && !reduced) {
-        const imgX = gsap.quickTo(imgLayer, "x", { duration: 0.45, ease: "expo.out" });
-        const imgY = gsap.quickTo(imgLayer, "y", { duration: 0.45, ease: "expo.out" });
-        const wireX = gsap.quickTo(wireLayer, "x", { duration: 0.55, ease: "expo.out" });
-        const wireY = gsap.quickTo(wireLayer, "y", { duration: 0.55, ease: "expo.out" });
-
-        const onMove = (e: PointerEvent) => {
-          const rect = stage.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          imgX(nx * 8);
-          imgY(ny * 6);
-          wireX(-nx * 6);
-          wireY(-ny * 6);
-        };
-
-        const onLeave = () => {
-          imgX(0);
-          imgY(0);
-          wireX(0);
-          wireY(0);
-        };
-
-        stage.addEventListener("pointermove", onMove);
-        stage.addEventListener("pointerleave", onLeave);
-        return () => {
-          stage.removeEventListener("pointermove", onMove);
-          stage.removeEventListener("pointerleave", onLeave);
-        };
-      }
+      });
     },
     { scope: sectionRef }
   );
@@ -136,49 +67,49 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="min-h-dvh flex flex-col justify-center py-10 sm:py-12 lg:py-8 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5 lg:space-y-6">
-        {/* Top Row: Free Unboxed Large Cutout Portrait (Left) + Narrative (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-          {/* Left Column: Free-Standing Large Cutout Portrait */}
-          <div className="lg:col-span-5 flex justify-center">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
+        {/* Top Row: Portrait matching text column height & flush on horizontal line (Left) + Narrative (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+          {/* Left Column: Portrait scaled ~88% of adjacent text column height and seated flush on the dashed divider */}
+          <div className="lg:col-span-5 relative flex items-end justify-center min-h-[260px] sm:min-h-[310px] lg:min-h-0">
             <div
-              ref={portraitWrapRef}
-              className="group relative w-full max-w-[440px] h-[280px] sm:h-[340px] lg:h-[clamp(300px,46vh,430px)] flex items-end justify-center overflow-visible"
+              className="relative w-full max-w-[400px] h-[260px] sm:h-[310px] lg:max-w-none lg:h-auto lg:absolute lg:inset-x-0 lg:top-[12%] lg:bottom-0 flex items-end justify-center translate-y-[1px]"
             >
-              {/* Subtle Open Geometric Linework Behind Portrait */}
+              {/* Subtle Static Geometric Linework Behind Portrait */}
               <svg
-                ref={wireframeRef}
                 aria-hidden="true"
                 viewBox="0 0 420 420"
-                className="pointer-events-none absolute inset-0 w-full h-full text-[var(--line-strong)] opacity-35 will-change-transform"
+                className="pointer-events-none absolute inset-0 w-full h-full text-[var(--line-strong)] opacity-35"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1"
               >
                 <polygon points="210,24 374,118 374,306 210,400 46,306 46,118" />
-                <circle cx="210" cy="212" r="96" stroke="var(--accent)" strokeOpacity="0.4" strokeDasharray="5 5" />
+                <circle
+                  cx="210"
+                  cy="212"
+                  r="108"
+                  stroke="var(--accent)"
+                  strokeOpacity="0.4"
+                  strokeDasharray="5 5"
+                />
               </svg>
 
-              <div
-                ref={portraitImgRef}
-                className="relative z-10 h-full w-full flex items-end justify-center will-change-transform"
-              >
-                <Image
-                  src="/ejay-hoodie-cropped.png"
-                  alt="E-jay P. Detera — Software Engineer"
-                  width={740}
-                  height={1052}
-                  className="h-full w-auto object-contain object-bottom transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
+              <Image
+                src="/ejay-hoodie-cropped.png"
+                alt="E-jay P. Detera — Software Engineer"
+                fill
+                sizes="(max-width: 1024px) 90vw, 480px"
+                className="relative z-10 object-contain object-bottom select-none"
+              />
             </div>
           </div>
 
           {/* Right Column: Narrative */}
-          <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-            <div className="space-y-2.5 about-reveal">
+          <div className="lg:col-span-7 space-y-4 pb-6 lg:pb-8">
+            <div className="space-y-3 about-reveal">
               <span className="text-eyebrow text-[var(--accent)]">About Me</span>
               <h2 className="text-h2 text-[var(--text)] tracking-tight">
                 Engineering clear software built for real load
@@ -186,7 +117,7 @@ export default function About() {
               <div className="w-14 h-[3px] bg-[var(--accent)]" />
             </div>
 
-            <div className="space-y-3 text-sm sm:text-base text-[var(--text-body)] leading-relaxed max-w-[58ch] about-reveal">
+            <div className="space-y-4 text-sm sm:text-base text-[var(--text-body)] leading-relaxed max-w-[58ch] about-reveal">
               <p>
                 I&apos;m a software engineer and Information Technology student at{" "}
                 <span className="text-[var(--text)] font-semibold">
@@ -205,7 +136,7 @@ export default function About() {
               </p>
             </div>
 
-            <div className="pt-1 flex flex-wrap items-center gap-5 about-reveal">
+            <div className="pt-2 flex flex-wrap items-center gap-5 about-reveal">
               <button
                 type="button"
                 onClick={() => scrollTo("#skills")}
@@ -227,15 +158,15 @@ export default function About() {
               <button
                 type="button"
                 onClick={openResume}
-                className="group inline-flex items-center gap-2 px-3.5 py-2 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                className="group inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold tracking-[0.14em] uppercase transition-colors cursor-pointer"
               >
                 <KineticText>View Resume</KineticText>
                 <KineticArrow />
               </button>
             </div>
 
-            <div className="pt-4 border-t border-dashed border-[var(--line)] space-y-2.5 about-reveal">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-faint)]">
+            <div className="pt-4 border-t border-dashed border-[var(--line-strong)]/60 space-y-2 about-reveal">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
                 Organizations & Teams
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -252,14 +183,14 @@ export default function About() {
           </div>
         </div>
 
-        {/* Bottom Band: 4-Column Dashed Metrics Proof Row */}
-        <div className="about-reveal border-y border-dashed border-[var(--line)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-dashed divide-[var(--line)]">
+        {/* Bottom Band: 4-Column Dashed Metrics Proof Row right beneath the portrait line */}
+        <div className="about-reveal border-y border-dashed border-[var(--line-strong)]/65 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-dashed divide-[var(--line-strong)]/65">
           {METRICS.map((metric, idx) => (
             <div
               key={metric.label}
-              className="group py-3.5 sm:py-5 px-4 text-center space-y-1 hover:bg-[var(--bg)] transition-colors"
+              className="group py-4 sm:py-5 px-4 text-center space-y-1.5 hover:bg-[var(--bg)] transition-colors"
             >
-              <div className="text-stat text-[var(--highlight)] transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
+              <div className="text-stat text-[var(--highlight)]">
                 <span
                   ref={(el) => {
                     statRefs.current[idx] = el;
@@ -269,7 +200,7 @@ export default function About() {
                   {metric.suffix}
                 </span>
               </div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {metric.label}
               </p>
             </div>

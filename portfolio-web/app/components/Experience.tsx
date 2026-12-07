@@ -118,15 +118,14 @@ export default function Experience() {
       if (reduced) return;
 
       gsap.from(".exp-row-reveal", {
-        y: 22,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.06,
+        y: 14,
+        duration: 0.65,
+        stagger: 0.05,
         ease: "expo.out",
         clearProps: "transform",
         scrollTrigger: {
           trigger: ".exp-ledger",
-          start: "top 82%",
+          start: "top 85%",
           once: true,
         },
       });
@@ -138,24 +137,24 @@ export default function Experience() {
     <section
       id="experience"
       ref={sectionRef}
-      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-3.5 lg:space-y-4">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
         {/* Header Split: Title & Narrative + Free-Floating Hairline Branches Figure */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <div className="lg:col-span-7 space-y-1.5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3">
             <span className="text-eyebrow text-[var(--accent)]">Experience & Education</span>
             <h2 className="text-h2 text-[var(--text)] tracking-tight">
               Where I&apos;ve contributed
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
               Technical leadership, frontend engineering, freelance delivery, and community
               mentorship alongside BSIT studies at PUP Quezon City.
             </p>
           </div>
 
           <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-[260px] lg:max-w-[min(100%,23vh)] hairline-surface-raised">
+            <div className="w-full max-w-[360px] hairline-surface-raised">
               <Branches
                 play
                 intensity={0.62}
@@ -166,12 +165,12 @@ export default function Experience() {
           </div>
         </div>
 
-        {/* 3x2 Dashed Experience & Education Matrix (All 6 fit cleanly inside 100dvh) */}
-        <div className="exp-ledger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-dashed border-[var(--line)] gap-[1px] bg-[var(--line)]/45">
+        {/* 3x2 Dashed Experience & Education Matrix */}
+        <div className="exp-ledger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-dashed border-[var(--line-strong)]/65 gap-[1px] bg-[var(--line-strong)]/35">
           {MILESTONES.map((item, idx) => (
             <article
               key={item.id}
-              className="exp-row-reveal group relative p-3.5 sm:p-4 flex flex-col justify-between gap-2 bg-[var(--bg-raised)] hover:bg-[var(--bg)] transition-colors"
+              className="exp-row-reveal group relative p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[var(--bg-raised)] hover:bg-[var(--bg)] transition-colors"
             >
               {/* Animated Top Accent Bar */}
               <div
@@ -179,9 +178,9 @@ export default function Experience() {
                 className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
               />
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold tabular-nums text-[var(--text-muted)]">
+                  <span className="font-semibold tabular-nums text-[var(--accent)]">
                     {item.period}
                   </span>
                   <div className="flex items-center gap-2">
@@ -191,29 +190,29 @@ export default function Experience() {
                         Current
                       </span>
                     )}
-                    <span className="font-bold tabular-nums text-[var(--text-faint)] group-hover:text-[var(--highlight)] transition-colors">
+                    <span className="font-bold tabular-nums text-[var(--highlight)]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
+                  <h3 className="text-lg font-bold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors leading-snug">
                     {item.role}
                   </h3>
-                  <p className="text-xs font-medium text-[var(--text-muted)] mt-0.5">
+                  <p className="text-xs font-semibold text-[var(--text-body)] mt-1">
                     {item.organization}
                   </p>
-                  <p className="text-[11px] text-[var(--text-faint)] mt-0.5">
+                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                     {item.location}
                   </p>
                 </div>
 
-                <ul className="space-y-1.5">
-                  {item.description.slice(0, 2).map((point, pIdx) => (
+                <ul className="space-y-2">
+                  {item.description.map((point, pIdx) => (
                     <li
                       key={pIdx}
-                      className="flex items-start gap-2 text-xs text-[var(--text-body)] leading-relaxed line-clamp-2"
+                      className="flex items-start gap-2 text-xs text-[var(--text-body)] leading-relaxed"
                     >
                       <span className="text-[var(--accent)] select-none">—</span>
                       <span>{point}</span>
@@ -222,7 +221,7 @@ export default function Experience() {
                 </ul>
               </div>
 
-              <div className="pt-2 border-t border-dashed border-[var(--line)] text-[11px] text-[var(--text-faint)] truncate">
+              <div className="pt-2.5 border-t border-dashed border-[var(--line)] text-[11px] text-[var(--text-muted)]">
                 {item.skills.join(" · ")}
               </div>
             </article>

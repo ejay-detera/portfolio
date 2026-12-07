@@ -2,18 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Maximize2 } from "lucide-react";
 import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { ease } from "../lib/motion";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export interface Certificate {
   id: string;
@@ -147,42 +140,20 @@ export default function Certificates() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [fullscreenOpen, selectedIndex]);
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
-
-      gsap.from(".cert-row-reveal", {
-        y: 18,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.05,
-        ease: "expo.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    },
-    { scope: sectionRef }
-  );
-
   return (
     <section
       id="credentials"
       ref={sectionRef}
-      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-6">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8">
         {/* Header */}
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
           <span className="text-eyebrow text-[var(--accent)]">Credentials</span>
           <h2 className="text-h2 text-[var(--text)] tracking-tight">
             Recognitions and certifications
           </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+          <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
             Hover or select any credential to inspect its verified certificate live without leaving
             the page.
           </p>
@@ -199,7 +170,7 @@ export default function Certificates() {
               const isMobileExpanded = expandedMobileId === cert.id;
 
               return (
-                <div key={cert.id} className="cert-row-reveal">
+                <div key={cert.id}>
                   <button
                     type="button"
                     onMouseEnter={() => setSelectedId(cert.id)}

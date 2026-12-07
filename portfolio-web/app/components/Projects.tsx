@@ -243,15 +243,14 @@ export default function Projects() {
       if (reduced) return;
 
       gsap.from(".work-reveal", {
-        y: 20,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.07,
+        y: 14,
+        duration: 0.65,
+        stagger: 0.06,
         ease: "expo.out",
         clearProps: "transform",
         scrollTrigger: {
           trigger: spotlightRef.current,
-          start: "top 80%",
+          start: "top 85%",
           once: true,
         },
       });
@@ -265,15 +264,14 @@ export default function Projects() {
       if (reduced) return;
 
       gsap.from(".index-card-reveal", {
-        y: 18,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.045,
+        y: 12,
+        duration: 0.55,
+        stagger: 0.035,
         ease: "expo.out",
         clearProps: "transform",
         scrollTrigger: {
           trigger: indexRef.current,
-          start: "top 80%",
+          start: "top 85%",
           once: true,
         },
       });
@@ -284,29 +282,29 @@ export default function Projects() {
   return (
     <>
       {/* ================================================================
-          SECTION 02: MY WORK — FEATURED SPOTLIGHT + HAIRLINE CORE (100dvh)
+          SECTION 02: MY WORK — FEATURED SPOTLIGHT + HAIRLINE CORE
          ================================================================ */}
       <section
         id="projects"
         ref={spotlightRef}
-        className="relative min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
+        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5 lg:space-y-6">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
           {/* Top Stage: Heading + Filter Tabs vs Free-Floating Hairline Core */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
-            <div className="lg:col-span-7 space-y-3.5 work-reveal">
-              <div className="space-y-2">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-4 work-reveal">
+              <div className="space-y-2.5">
                 <span className="text-eyebrow text-[var(--accent)]">My Work</span>
                 <h2 className="text-h2 text-[var(--text)] tracking-tight">
                   Built for real users and real load
                 </h2>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
                   Eight shipped web, mobile, AI, and relational database builds across national
                   hackathons, academic engineering, and client commissions.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-5 border-b border-dashed border-[var(--line)] pb-1.5">
+              <div className="flex flex-wrap items-center gap-5 border-b border-dashed border-[var(--line-strong)]/60 pb-2">
                 {FILTERS.map((tab) => {
                   const isActive = activeFilter === tab;
                   const count =
@@ -348,8 +346,8 @@ export default function Projects() {
 
           {/* Featured System Spotlight */}
           {spotlight && (
-            <div className="work-reveal relative border-t border-dashed border-[var(--line)] pt-5 lg:pt-6">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div className="work-reveal relative border-t border-dashed border-[var(--line-strong)]/60 pt-8 lg:pt-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 {/* Left Vertical Label + Screenshot Plate */}
                 <div className="lg:col-span-6 flex items-stretch gap-4">
                   <div className="hidden sm:flex flex-col items-center justify-center shrink-0">
@@ -358,7 +356,7 @@ export default function Projects() {
                     </span>
                   </div>
 
-                  <div className="flex-1 space-y-2.5">
+                  <div className="flex-1 space-y-3">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={spotlight.id}
@@ -367,7 +365,7 @@ export default function Projects() {
                         exit={{ opacity: 0.3, clipPath: "inset(0 0 0 12%)" }}
                         transition={{ duration: 0.34, ease: ease.out }}
                         onClick={() => setDrawerProject(spotlight)}
-                        className="group relative aspect-[16/10] max-h-[34vh] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] cursor-pointer"
+                        className="group relative aspect-[16/10] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] cursor-pointer"
                       >
                         <CornerTicks />
                         <Image
@@ -499,16 +497,16 @@ export default function Projects() {
       </section>
 
       {/* ================================================================
-          SECTION 03: DEDICATED SYSTEMS INDEX — ALL 08 BUILDS (100dvh)
+          SECTION 03: DEDICATED SYSTEMS INDEX — ALL 08 BUILDS
          ================================================================ */}
       <section
         id="systems-index"
         ref={indexRef}
-        className="relative min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
+        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8">
           {/* Compact Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-[var(--line)] pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-[var(--line-strong)]/60 pb-5">
             <div className="space-y-1.5">
               <span className="text-eyebrow text-[var(--accent)]">Shipped Index</span>
               <h2 className="text-h2 text-[var(--text)] tracking-tight">
@@ -558,7 +556,7 @@ export default function Projects() {
                       <span className="font-semibold uppercase tracking-[0.12em] text-[var(--accent)] truncate">
                         {project.filterCategory}
                       </span>
-                      <span className="font-bold tabular-nums text-[var(--text-muted)] group-hover:text-[var(--highlight)] transition-colors">
+                      <span className="font-bold tabular-nums text-[var(--highlight)]">
                         {project.index}
                       </span>
                     </div>

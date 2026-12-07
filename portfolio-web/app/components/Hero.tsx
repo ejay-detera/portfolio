@@ -80,7 +80,7 @@ export default function Hero() {
     <section
       id="home"
       ref={containerRef}
-      className="relative min-h-[calc(100dvh-4rem)] lg:h-dvh flex flex-col justify-center py-8 lg:py-0 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="relative min-h-[calc(100dvh-4rem)] lg:min-h-dvh flex flex-col justify-center py-8 lg:py-8 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-center">
         {/* Left Column: Editorial Headline & Primary Actions */}

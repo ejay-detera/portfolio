@@ -90,9 +90,9 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="min-h-dvh lg:h-dvh flex flex-col justify-between bg-[var(--bg-raised)] overflow-hidden"
+      className="min-h-dvh flex flex-col justify-between lg:pl-[76px] bg-[var(--bg-raised)]"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-10 lg:pt-8 pb-5 flex-1 flex flex-col justify-between gap-5">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-16 sm:pt-20 pb-8 flex-1 flex flex-col justify-between gap-10">
         {/* Eyebrow */}
         <div>
           <span className="text-eyebrow text-[var(--accent)]">Contact</span>
