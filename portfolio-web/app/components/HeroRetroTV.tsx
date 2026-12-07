@@ -247,7 +247,7 @@ export default function HeroRetroTV() {
       0.1,
       50
     );
-    camera.position.set(0, 0.14, 4.95);
+    camera.position.set(0, 0.1, 5.55);
 
     // Dark-studio 3-point lighting tailored to #171615 + orange rim
     const ambient = new THREE.AmbientLight(0xf5f2eb, 0.85);
@@ -294,8 +294,11 @@ export default function HeroRetroTV() {
 
         root.traverse((obj) => {
           if (!(obj instanceof THREE.Mesh)) return;
+          const matName = Array.isArray(obj.material)
+            ? obj.material[0]?.name ?? ""
+            : obj.material?.name ?? "";
 
-          if (obj.name === "TV.011_glassBack_0") {
+          if (matName === "glassBack" || /glassBack/i.test(obj.name)) {
             // Remap UV attribute cleanly to [0..1] from local (x, z) coordinates
             const pos = obj.geometry.getAttribute("position");
             const uv = obj.geometry.getAttribute("uv");
@@ -317,17 +320,17 @@ export default function HeroRetroTV() {
               map: crtTexture,
               toneMapped: false,
             });
-          } else if (obj.name === "TV.003_Glass_0") {
+          } else if (matName === "Glass" || /_Glass_/i.test(obj.name)) {
             obj.material = new THREE.MeshPhysicalMaterial({
-              color: 0x1e1d1b,
+              color: 0x171615,
               transparent: true,
-              opacity: 0.18,
-              roughness: 0.08,
-              metalness: 0.15,
-              reflectivity: 0.9,
+              opacity: 0.14,
+              roughness: 0.06,
+              metalness: 0.1,
+              reflectivity: 0.75,
               depthWrite: false,
             });
-          } else if (obj.name === "TV_buttonWhite_0") {
+          } else if (matName === "buttonWhite" || /buttonWhite/i.test(obj.name)) {
             const mat = new THREE.MeshStandardMaterial({
               color: 0xe6e1d6,
               roughness: 0.35,
@@ -340,7 +343,7 @@ export default function HeroRetroTV() {
           }
         });
 
-        // Normalize bounding box & center onto pivot
+        // Normalize bounding box & center onto pivot so full TV + antennas frame cleanly
         root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
         const size = new THREE.Vector3();
@@ -349,9 +352,9 @@ export default function HeroRetroTV() {
         box.getCenter(center);
 
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale = 2.45 / maxDim;
+        const scale = 2.05 / maxDim;
         root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -center.y * scale - 0.06, -center.z * scale);
+        root.position.set(-center.x * scale, -center.y * scale - 0.02, -center.z * scale);
 
         pivot.add(root);
         tvGroup = root;

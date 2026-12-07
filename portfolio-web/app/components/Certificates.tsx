@@ -395,7 +395,7 @@ export default function Certificates() {
             transition={{ duration: 0.2 }}
             onClick={() => setFullscreenOpen(false)}
             className="fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-8"
-            style={{ backgroundColor: "oklch(0.13 0.005 60 / 0.94)" }}
+            style={{ backgroundColor: "var(--scrim-strong)" }}
             data-lenis-prevent
           >
             <div

@@ -77,7 +77,7 @@ export default function About() {
           const counter = { val: 0 };
           gsap.to(counter, {
             val: metric.target,
-            duration: 1.35,
+            duration: 0.9,
             ease: "power2.out",
             scrollTrigger: {
               trigger: el,
@@ -85,7 +85,10 @@ export default function About() {
               once: true,
             },
             onUpdate: () => {
-              el.textContent = `${Math.floor(counter.val)}${metric.suffix}`;
+              el.textContent = `${Math.round(counter.val)}${metric.suffix}`;
+            },
+            onComplete: () => {
+              el.textContent = `${metric.target}${metric.suffix}`;
             },
           });
         });
