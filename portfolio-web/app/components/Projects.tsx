@@ -226,7 +226,7 @@ export default function Projects() {
   );
 
   useEffect(() => {
-    updateBounds(filteredProjects.length);
+    const rafId = requestAnimationFrame(() => updateBounds(filteredProjects.length));
     const onResize = () => {
       updateBounds(filteredProjects.length);
       if (trackRef.current && cardRefs.current[0]) {
@@ -235,7 +235,10 @@ export default function Projects() {
       }
     };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+    };
   }, [filteredProjects.length, updateBounds]);
 
   const animateToIndex = useCallback(

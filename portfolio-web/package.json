@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test ../scripts/__tests__/ship.test.mjs",
+    "ship": "node ../scripts/ship.mjs",
+    "ship:promote": "node ../scripts/ship.mjs promote"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
