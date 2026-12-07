@@ -230,7 +230,7 @@ export default function HeroRetroTV() {
       0.1,
       50
     );
-    camera.position.set(0, 0.08, 4.35);
+    camera.position.set(0, 0.06, 5.15);
 
     const ambient = new THREE.AmbientLight(0xf5f2eb, 0.9);
     scene.add(ambient);
@@ -329,7 +329,7 @@ export default function HeroRetroTV() {
         box.getCenter(center);
 
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const scale = 2.48 / maxDim;
+        const scale = 2.22 / maxDim;
         root.scale.setScalar(scale);
         root.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
 
@@ -516,7 +516,7 @@ export default function HeroRetroTV() {
 
   return (
     <div ref={wrapperRef} className="relative w-full select-none">
-      <div className="relative w-full h-[380px] sm:h-[460px] lg:h-[580px]">
+      <div className="relative w-full h-[360px] sm:h-[440px] lg:h-[clamp(420px,64vh,590px)]">
         {!loaded && !webglError && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs uppercase tracking-[0.16em] text-[var(--text-faint)]">
             <Tv className="w-6 h-6 text-[var(--accent)] animate-pulse" />
@@ -553,7 +553,7 @@ export default function HeroRetroTV() {
                 cycleChannel();
               }
             }}
-            className="w-full h-full cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            className="w-full h-full cursor-pointer outline-none focus:outline-none"
           />
         )}
       </div>

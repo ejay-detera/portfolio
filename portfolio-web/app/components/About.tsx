@@ -136,16 +136,16 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-12 lg:py-8 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-6 lg:space-y-8">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5 lg:space-y-6">
         {/* Top Row: Free Unboxed Large Cutout Portrait (Left) + Narrative (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Free-Standing Large Cutout Portrait (zero box, zero // tags) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          {/* Left Column: Free-Standing Large Cutout Portrait */}
           <div className="lg:col-span-5 flex justify-center">
             <div
               ref={portraitWrapRef}
-              className="group relative w-full max-w-[440px] h-[340px] sm:h-[400px] lg:h-[450px] flex items-end justify-center overflow-visible"
+              className="group relative w-full max-w-[440px] h-[280px] sm:h-[340px] lg:h-[clamp(300px,46vh,430px)] flex items-end justify-center overflow-visible"
             >
               {/* Subtle Open Geometric Linework Behind Portrait */}
               <svg
@@ -257,7 +257,7 @@ export default function About() {
           {METRICS.map((metric, idx) => (
             <div
               key={metric.label}
-              className="group py-4 sm:py-6 px-4 text-center space-y-1.5 hover:bg-[var(--bg-raised)] transition-colors"
+              className="group py-3.5 sm:py-5 px-4 text-center space-y-1 hover:bg-[var(--bg)] transition-colors"
             >
               <div className="text-stat text-[var(--highlight)] transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
                 <span

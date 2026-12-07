@@ -69,7 +69,7 @@ const PROJECTS: Project[] = [
     highlights: [
       "Stellar SDK integration enabling near-zero fees and instant cryptographic relief disbursements",
       "Recipient allocation module allowing choice between food stamps or direct cash relief",
-      "Cross-platform architecture: React Native client + Next.js admin dashboard on Supabase",
+      "Cross-platform system: React Native client + Next.js admin dashboard on Supabase",
     ],
     tech: ["Next.js", "React Native", "Supabase", "Stellar SDK", "TypeScript"],
     image: "/relief-chain.png",
@@ -149,7 +149,7 @@ const PROJECTS: Project[] = [
       "A desktop POS engineered in C# WinForms for Mare Cafe. It manages order dispatching, physical receipt generation, raw-ingredient level stock deduction per recipe, and end-of-day revenue auditing.",
     highlights: [
       "Atomic SQLite transactions preventing inventory desynchronization during high bursts",
-      "Modular Object-Oriented C# WinForms architecture with strict separation of concerns",
+      "Modular Object-Oriented C# WinForms structure with strict separation of concerns",
       "Dynamic recipe-to-inventory deduction algorithm mapping menu items to grams of stock",
     ],
     tech: ["C#", "SQLite", "WinForms", ".NET Framework"],
@@ -186,7 +186,7 @@ const PROJECTS: Project[] = [
     description:
       "E-commerce solution with role-based access control, merchant verification workflows, and fraud deterrence mechanisms.",
     longDescription:
-      "TrustMart was commissioned to demonstrate secure commerce architecture. Built role-based access control separating platform admins, merchant storefronts, and shoppers, backed by relational data integrity and transaction rollbacks.",
+      "TrustMart was commissioned to demonstrate secure commerce engineering. Built role-based access control separating platform admins, merchant storefronts, and shoppers, backed by relational data integrity and transaction rollbacks.",
     highlights: [
       "Role-Based Access Control (RBAC) separating admins, merchant stores, and customer accounts",
       "PostgreSQL relational models with foreign-key constraints and transaction rollbacks",
@@ -201,11 +201,12 @@ const PROJECTS: Project[] = [
 const FILTERS: WorkFilter[] = ["All", "Hackathon", "School", "Commissions"];
 
 export default function Projects() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const spotlightRef = useRef<HTMLElement>(null);
+  const indexRef = useRef<HTMLElement>(null);
   const [activeFilter, setActiveFilter] = useState<WorkFilter>("All");
   const [spotlightId, setSpotlightId] = useState<string>(PROJECTS[0].id);
   const [drawerProject, setDrawerProject] = useState<Project | null>(null);
-  const { stop, start } = useSmoothScroll();
+  const { stop, start, scrollTo } = useSmoothScroll();
 
   const filteredProjects =
     activeFilter === "All"
@@ -242,328 +243,352 @@ export default function Projects() {
       if (reduced) return;
 
       gsap.from(".work-reveal", {
-        y: 24,
+        y: 20,
         opacity: 0,
-        duration: 0.8,
-        stagger: 0.08,
+        duration: 0.75,
+        stagger: 0.07,
         ease: "expo.out",
         clearProps: "transform",
         scrollTrigger: {
-          trigger: sectionRef.current,
+          trigger: spotlightRef.current,
           start: "top 80%",
           once: true,
         },
       });
     },
-    { scope: sectionRef }
+    { scope: spotlightRef }
+  );
+
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) return;
+
+      gsap.from(".index-card-reveal", {
+        y: 18,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.045,
+        ease: "expo.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: indexRef.current,
+          start: "top 80%",
+          once: true,
+        },
+      });
+    },
+    { scope: indexRef }
   );
 
   return (
-    <section
-      id="projects"
-      ref={sectionRef}
-      className="relative py-16 sm:py-24 lg:py-28 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
-    >
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
-        {/* Top Stage: Heading + Filter Tabs vs Hairline Interactive System Core */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6 work-reveal">
-            <div className="space-y-3">
-              <span className="text-eyebrow text-[var(--accent)]">My Work</span>
-              <h2 className="text-h2 text-[var(--text)] tracking-tight">
-                Built for real users and real load
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
-                Eight shipped web, mobile, AI, and relational database systems across national
-                hackathons, academic engineering, and client commissions.
-              </p>
+    <>
+      {/* ================================================================
+          SECTION 02: MY WORK — FEATURED SPOTLIGHT + HAIRLINE CORE (100dvh)
+         ================================================================ */}
+      <section
+        id="projects"
+        ref={spotlightRef}
+        className="relative min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      >
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5 lg:space-y-6">
+          {/* Top Stage: Heading + Filter Tabs vs Free-Floating Hairline Core */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-3.5 work-reveal">
+              <div className="space-y-2">
+                <span className="text-eyebrow text-[var(--accent)]">My Work</span>
+                <h2 className="text-h2 text-[var(--text)] tracking-tight">
+                  Built for real users and real load
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+                  Eight shipped web, mobile, AI, and relational database builds across national
+                  hackathons, academic engineering, and client commissions.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-5 border-b border-dashed border-[var(--line)] pb-1.5">
+                {FILTERS.map((tab) => {
+                  const isActive = activeFilter === tab;
+                  const count =
+                    tab === "All"
+                      ? PROJECTS.length
+                      : PROJECTS.filter((p) => p.filterCategory === tab).length;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => handleFilterChange(tab)}
+                      className={`relative pb-1.5 text-xs uppercase font-semibold tracking-[0.14em] transition-colors cursor-pointer ${
+                        isActive
+                          ? "text-[var(--text)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      <span>
+                        {tab}{" "}
+                        <span className="tabular-nums text-[var(--text-faint)]">({count})</span>
+                      </span>
+                      {isActive && (
+                        <motion.div
+                          layoutId="project-filter-underline"
+                          className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[var(--accent)]"
+                          transition={spring}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Filter Tabs with Sliding Motion Underline */}
-            <div className="flex flex-wrap items-center gap-5 border-b border-dashed border-[var(--line)] pb-2">
+            <div className="lg:col-span-5 work-reveal">
+              <WorkArchitectureFigure activeFilter={activeFilter} />
+            </div>
+          </div>
+
+          {/* Featured System Spotlight */}
+          {spotlight && (
+            <div className="work-reveal relative border-t border-dashed border-[var(--line)] pt-5 lg:pt-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                {/* Left Vertical Label + Screenshot Plate */}
+                <div className="lg:col-span-6 flex items-stretch gap-4">
+                  <div className="hidden sm:flex flex-col items-center justify-center shrink-0">
+                    <span className="vertical-rail-label text-[10px] font-semibold tracking-[0.2em] uppercase text-[var(--text-faint)]">
+                      Featured · {spotlight.index}
+                    </span>
+                  </div>
+
+                  <div className="flex-1 space-y-2.5">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={spotlight.id}
+                        initial={{ opacity: 0.3, clipPath: "inset(0 12% 0 0)" }}
+                        animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
+                        exit={{ opacity: 0.3, clipPath: "inset(0 0 0 12%)" }}
+                        transition={{ duration: 0.34, ease: ease.out }}
+                        onClick={() => setDrawerProject(spotlight)}
+                        className="group relative aspect-[16/10] max-h-[34vh] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] cursor-pointer"
+                      >
+                        <CornerTicks />
+                        <Image
+                          src={spotlight.image}
+                          alt={spotlight.title}
+                          fill
+                          sizes="(max-width: 1024px) 100vw, 520px"
+                          className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+
+                    <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                      <span className="tabular-nums">
+                        Spotlight{" "}
+                        <span className="text-[var(--highlight)] font-semibold">
+                          {String(spotlightIndex + 1).padStart(2, "0")}
+                        </span>{" "}
+                        / {String(filteredProjects.length).padStart(2, "0")}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => stepSpotlight(-1)}
+                          aria-label="Previous featured project"
+                          className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => stepSpotlight(1)}
+                          aria-label="Next featured project"
+                          className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Structured Specs & CTAs */}
+                <div className="lg:col-span-6 space-y-3.5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={spotlight.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.24, ease: ease.out }}
+                      className="space-y-3.5"
+                    >
+                      <div className="space-y-1.5">
+                        <h3 className="text-h2 text-[var(--text)] tracking-tight uppercase">
+                          {spotlight.title}
+                        </h3>
+                        <div className="w-12 h-[2px] bg-[var(--accent)]" />
+                      </div>
+
+                      <dl className="space-y-1.5 text-xs sm:text-sm">
+                        <div className="flex items-start gap-2.5">
+                          <Layers className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                          <dt className="text-[var(--text-muted)] shrink-0">Category:</dt>
+                          <dd className="text-[var(--text)] font-medium">{spotlight.category}</dd>
+                        </div>
+
+                        <div className="flex items-start gap-2.5">
+                          <Cpu className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                          <dt className="text-[var(--text-muted)] shrink-0">Stack:</dt>
+                          <dd className="text-[var(--text)] font-medium">
+                            {spotlight.tech.join(", ")}
+                          </dd>
+                        </div>
+
+                        <div className="flex items-start gap-2.5">
+                          <GitBranch className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                          <dt className="text-[var(--text-muted)] shrink-0">Core:</dt>
+                          <dd className="text-[var(--text-body)] line-clamp-1">
+                            {spotlight.highlights[0]}
+                          </dd>
+                        </div>
+
+                        <div className="flex items-start gap-2.5">
+                          <FileText className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                          <dt className="text-[var(--text-muted)] shrink-0">Summary:</dt>
+                          <dd className="text-[var(--text-body)] line-clamp-2 leading-relaxed">
+                            {spotlight.description}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="flex flex-wrap items-center gap-4 pt-1">
+                        <a
+                          href={spotlight.githubLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                        >
+                          <KineticText>View Repository</KineticText>
+                          <KineticArrow />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => setDrawerProject(spotlight)}
+                          className="group inline-flex items-center gap-2 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text)] hover:text-[var(--accent)] border-b border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+                        >
+                          <KineticText>Detailed Information</KineticText>
+                          <KineticArrow glyph="→" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => scrollTo("#systems-index")}
+                          className="group inline-flex items-center gap-1.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] hover:text-[var(--highlight)] transition-colors cursor-pointer"
+                        >
+                          <KineticText>All 08 Systems</KineticText>
+                          <KineticArrow glyph="↓" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ================================================================
+          SECTION 03: DEDICATED SYSTEMS INDEX — ALL 08 BUILDS (100dvh)
+         ================================================================ */}
+      <section
+        id="systems-index"
+        ref={indexRef}
+        className="relative min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      >
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5">
+          {/* Compact Header Row */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-[var(--line)] pb-4">
+            <div className="space-y-1.5">
+              <span className="text-eyebrow text-[var(--accent)]">Shipped Index</span>
+              <h2 className="text-h2 text-[var(--text)] tracking-tight">
+                All {String(filteredProjects.length).padStart(2, "0")} software systems
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
               {FILTERS.map((tab) => {
                 const isActive = activeFilter === tab;
-                const count =
-                  tab === "All"
-                    ? PROJECTS.length
-                    : PROJECTS.filter((p) => p.filterCategory === tab).length;
                 return (
                   <button
-                    key={tab}
+                    key={`idx-${tab}`}
                     type="button"
                     onClick={() => handleFilterChange(tab)}
-                    className={`relative pb-2 text-xs uppercase font-semibold tracking-[0.14em] transition-colors cursor-pointer ${
+                    className={`pb-1 text-xs uppercase font-semibold tracking-[0.14em] border-b-2 transition-colors cursor-pointer ${
                       isActive
-                        ? "text-[var(--text)]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                        ? "text-[var(--text)] border-[var(--accent)]"
+                        : "text-[var(--text-muted)] border-transparent hover:text-[var(--text)]"
                     }`}
                   >
-                    <span>
-                      {tab}{" "}
-                      <span className="tabular-nums text-[var(--text-faint)]">({count})</span>
-                    </span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="project-filter-underline"
-                        className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[var(--accent)]"
-                        transition={spring}
-                      />
-                    )}
+                    {tab}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="lg:col-span-5 work-reveal">
-            <WorkArchitectureFigure activeFilter={activeFilter} />
-          </div>
-        </div>
-
-        {/* ================================================================
-            FEATURED SYSTEM SPOTLIGHT (ex8.tech "Recently Released" Band)
-           ================================================================ */}
-        {spotlight && (
-          <div className="work-reveal relative border-y border-dashed border-[var(--line)] py-8 sm:py-10">
-            {/* Faint Blueprint Wireframe Accent on Far Right Edge (desktop) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 180 260"
-              className="hidden xl:block pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-40 h-56 text-[var(--line)] opacity-35"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-            >
-              <rect x="30" y="20" width="140" height="220" strokeDasharray="4 4" />
-              <circle cx="100" cy="85" r="34" />
-              <circle cx="100" cy="85" r="14" strokeDasharray="3 3" />
-              <circle cx="100" cy="175" r="34" />
-              <circle cx="100" cy="175" r="14" strokeDasharray="3 3" />
-              <line x1="30" y1="130" x2="170" y2="130" strokeDasharray="4 4" />
-            </svg>
-
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-              {/* Left Vertical Label (desktop) + Framed Screenshot Plate */}
-              <div className="lg:col-span-6 flex items-stretch gap-5">
-                <div className="hidden sm:flex flex-col items-center justify-between py-1 shrink-0">
-                  <span className="vertical-rail-label text-[10px] font-semibold tracking-[0.22em] uppercase text-[var(--text-faint)]">
-                    Featured System · {spotlight.index}
-                  </span>
-                </div>
-
-                <div className="flex-1 space-y-3">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={spotlight.id}
-                      initial={{ opacity: 0.3, clipPath: "inset(0 12% 0 0)" }}
-                      animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-                      exit={{ opacity: 0.3, clipPath: "inset(0 0 0 12%)" }}
-                      transition={{ duration: 0.36, ease: ease.out }}
-                      onClick={() => setDrawerProject(spotlight)}
-                      className="group relative aspect-[16/10] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)] cursor-pointer"
-                    >
-                      <CornerTicks />
-                      <Image
-                        src={spotlight.image}
-                        alt={spotlight.title}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 560px"
-                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Quick Spotlight Switcher Strip */}
-                  <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <span className="tabular-nums">
-                      Spotlight{" "}
-                      <span className="text-[var(--highlight)] font-semibold">
-                        {String(spotlightIndex + 1).padStart(2, "0")}
-                      </span>{" "}
-                      / {String(filteredProjects.length).padStart(2, "0")}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => stepSpotlight(-1)}
-                        aria-label="Previous featured project"
-                        className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stepSpotlight(1)}
-                        aria-label="Next featured project"
-                        className="w-8 h-8 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] hover:text-[var(--accent)] flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Structured Spec Rows & Dual CTAs */}
-              <div className="lg:col-span-6 space-y-5 lg:pr-8">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={spotlight.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.25, ease: ease.out }}
-                    className="space-y-5"
-                  >
-                    <div className="space-y-2.5">
-                      <h3 className="text-h2 text-[var(--text)] tracking-tight uppercase">
-                        {spotlight.title}
-                      </h3>
-                      <div className="w-12 h-[2px] bg-[var(--accent)]" />
-                    </div>
-
-                    <dl className="space-y-2.5 text-xs sm:text-sm">
-                      <div className="flex items-start gap-2.5">
-                        <Layers className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-                        <dt className="text-[var(--text-muted)] shrink-0">Category:</dt>
-                        <dd className="text-[var(--text)] font-medium">{spotlight.category}</dd>
-                      </div>
-
-                      <div className="flex items-start gap-2.5">
-                        <Cpu className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-                        <dt className="text-[var(--text-muted)] shrink-0">Stack:</dt>
-                        <dd className="text-[var(--text)] font-medium">
-                          {spotlight.tech.join(", ")}
-                        </dd>
-                      </div>
-
-                      <div className="flex items-start gap-2.5">
-                        <GitBranch className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-                        <dt className="text-[var(--text-muted)] shrink-0">Core:</dt>
-                        <dd className="text-[var(--text-body)]">{spotlight.highlights[0]}</dd>
-                      </div>
-
-                      <div className="flex items-start gap-2.5">
-                        <FileText className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-                        <dt className="text-[var(--text-muted)] shrink-0">Summary:</dt>
-                        <dd className="text-[var(--text-body)] leading-relaxed">
-                          {spotlight.description}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="flex flex-wrap items-center gap-5 pt-2">
-                      <a
-                        href={spotlight.githubLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-2.5 px-5 py-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
-                      >
-                        <KineticText>View Repository</KineticText>
-                        <KineticArrow />
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={() => setDrawerProject(spotlight)}
-                        className="group inline-flex items-center gap-2 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text)] hover:text-[var(--accent)] border-b border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] transition-colors cursor-pointer"
-                      >
-                        <KineticText>Detailed Information</KineticText>
-                        <KineticArrow glyph="→" />
-                      </button>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================================================================
-            OPEN 2-COLUMN DASHED SYSTEMS INDEX (Zero Hidden Carousels)
-           ================================================================ */}
-        <div className="space-y-5 work-reveal">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow text-[var(--text-muted)]">
-              ALL SYSTEMS INDEX ({String(filteredProjects.length).padStart(2, "0")})
-            </span>
-            <span className="text-xs text-[var(--text-faint)]">
-              Click any system to inspect full details
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 border border-dashed border-[var(--line)] divide-y md:divide-y-0 md:gap-[1px] bg-[var(--line)]/45">
+          {/* 4x2 Compact Dashed Grid (All 8 visible simultaneously inside 100dvh) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-dashed border-[var(--line)] gap-[1px] bg-[var(--line)]/45">
             {filteredProjects.map((project) => {
               const isSpotlight = spotlight?.id === project.id;
               return (
                 <article
                   key={project.id}
                   onClick={() => setDrawerProject(project)}
-                  className={`group relative p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer transition-colors ${
+                  className={`index-card-reveal group relative p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors ${
                     isSpotlight
-                      ? "bg-[var(--bg)]"
-                      : "bg-[var(--bg-raised)] hover:bg-[var(--bg)]"
+                      ? "bg-[var(--bg-raised)]"
+                      : "bg-[var(--bg)] hover:bg-[var(--bg-raised)]"
                   }`}
                 >
                   <CornerTicks />
 
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-                        {project.category}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold uppercase tracking-[0.12em] text-[var(--accent)] truncate">
+                        {project.filterCategory}
                       </span>
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSpotlightId(project.id);
-                          }}
-                          className={`text-[10px] font-semibold uppercase tracking-[0.14em] px-2 py-0.5 border border-dashed transition-colors cursor-pointer ${
-                            isSpotlight
-                              ? "border-[var(--accent)] text-[var(--accent)]"
-                              : "border-[var(--line-strong)] text-[var(--text-faint)] hover:text-[var(--text)]"
-                          }`}
-                        >
-                          {isSpotlight ? "Spotlighted" : "Spotlight"}
-                        </button>
-                        <span className="text-xs font-bold tabular-nums text-[var(--text-muted)] group-hover:text-[var(--highlight)] transition-colors">
-                          {project.index}
-                        </span>
-                      </div>
+                      <span className="font-bold tabular-nums text-[var(--text-muted)] group-hover:text-[var(--highlight)] transition-colors">
+                        {project.index}
+                      </span>
                     </div>
 
-                    <div className="flex items-start gap-4">
-                      <div className="relative w-28 sm:w-32 aspect-[16/10] shrink-0 overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)]">
-                        <Image
-                          src={project.image}
-                          alt={project.title}
-                          fill
-                          sizes="140px"
-                          className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
-                        />
-                      </div>
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)]">
+                      <Image
+                        src={project.image}
+                        alt={project.title}
+                        fill
+                        sizes="(max-width: 1024px) 50vw, 280px"
+                        className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </div>
 
-                      <div className="space-y-1 min-w-0">
-                        <h3 className="text-lg sm:text-xl font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
-                          {project.title}
-                        </h3>
-                        <p className="text-xs text-[var(--text-muted)] line-clamp-1">
-                          {project.subtitle}
-                        </p>
-                        <p className="text-xs text-[var(--text-body)] line-clamp-2 pt-1 leading-relaxed">
-                          {project.description}
-                        </p>
-                      </div>
+                    <div className="space-y-0.5">
+                      <h3 className="text-base font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors truncate">
+                        {project.title}
+                      </h3>
+                      <p className="text-xs text-[var(--text-muted)] line-clamp-1">
+                        {project.subtitle}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-4 text-xs">
+                  <div className="pt-2 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-[var(--text-faint)] truncate">
-                      {project.tech.join(" · ")}
+                      {project.tech.slice(0, 3).join(" · ")}
                     </span>
-                    <span className="shrink-0 font-semibold uppercase tracking-[0.12em] text-[var(--accent)] inline-flex items-center gap-1.5">
-                      <KineticText>Dossier</KineticText>
+                    <span className="shrink-0 font-semibold uppercase tracking-[0.12em] text-[var(--accent)] inline-flex items-center gap-1">
+                      <KineticText>View</KineticText>
                       <KineticArrow glyph="→" />
                     </span>
                   </div>
@@ -572,15 +597,15 @@ export default function Projects() {
             })}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Redesigned Edge-Docked Slide-Over Architectural Dossier Drawer */}
+      {/* Edge-Docked Slide-Over Details Drawer */}
       <ProjectDrawer
         project={drawerProject}
         projects={filteredProjects}
         onClose={() => setDrawerProject(null)}
         onSelectProject={(p) => setDrawerProject(p)}
       />
-    </section>
+    </>
   );
 }

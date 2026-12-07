@@ -13,7 +13,7 @@ import { useResumeViewer } from "./ResumeDrawer";
 const HeroRetroTV = dynamic(() => import("./HeroRetroTV"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[380px] sm:h-[460px] lg:h-[580px] flex items-center justify-center text-xs uppercase tracking-[0.16em] text-[var(--text-faint)]">
+    <div className="w-full h-[360px] sm:h-[440px] lg:h-[clamp(420px,64vh,590px)] flex items-center justify-center text-xs uppercase tracking-[0.16em] text-[var(--text-faint)]">
       Loading 3D CRT…
     </div>
   ),

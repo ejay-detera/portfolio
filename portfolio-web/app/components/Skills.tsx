@@ -73,24 +73,24 @@ export default function Skills() {
     <section
       id="skills"
       ref={sectionRef}
-      className="py-16 sm:py-24 lg:py-28 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)] overflow-hidden"
+      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-12">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-5 lg:space-y-6">
         {/* Header Split: Title & Narrative + Free-Floating Hairline Call-Stack Figure */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 space-y-2.5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
+          <div className="lg:col-span-7 space-y-2">
             <span className="text-eyebrow text-[var(--accent)]">Skills</span>
             <h2 className="text-h2 text-[var(--text)] tracking-tight">
               Full-stack capability matrix
             </h2>
-            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[52ch] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[52ch] leading-relaxed">
               Every tool below has shipped inside production, hackathon, or commissioned systems —
               organized transparently without hidden carousel panels.
             </p>
           </div>
 
           <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-[360px] hairline-surface-raised">
+            <div className="w-full max-w-[300px] lg:max-w-[min(100%,30vh)] hairline-surface-base">
               <Stack
                 play
                 intensity={0.62}
@@ -106,7 +106,7 @@ export default function Skills() {
           {SKILL_GROUPS.map((group) => (
             <div
               key={group.title}
-              className="skill-card-reveal group relative p-6 sm:p-8 space-y-5 bg-[var(--bg-raised)] hover:bg-[var(--bg)] transition-colors"
+              className="skill-card-reveal group relative p-4 sm:p-5 space-y-3 bg-[var(--bg)] hover:bg-[var(--bg-raised)] transition-colors"
             >
               <CornerTicks />
 
@@ -116,8 +116,8 @@ export default function Skills() {
                 className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
               />
 
-              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-[var(--line)] pb-3">
-                <h3 className="text-h3 text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors">
+              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-[var(--line)] pb-2">
+                <h3 className="text-base sm:text-lg font-semibold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] transition-colors">
                   {group.title}
                 </h3>
                 <span className="text-xs font-bold tabular-nums text-[var(--text-faint)] group-hover:text-[var(--highlight)] transition-colors">
@@ -125,14 +125,14 @@ export default function Skills() {
                 </span>
               </div>
 
-              <ul className="space-y-2.5">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                 {group.skills.map((skill) => (
                   <li
                     key={skill}
-                    className="flex items-center gap-2.5 text-sm text-[var(--text-muted)] group-hover:text-[var(--text-body)] transition-all duration-200 hover:translate-x-1 hover:text-[var(--text)]"
+                    className="flex items-center gap-2 text-xs text-[var(--text-muted)] group-hover:text-[var(--text-body)] transition-all duration-200 hover:translate-x-1 hover:text-[var(--text)]"
                   >
-                    <span className="w-1.5 h-[1px] bg-[var(--accent)]/60 group-hover:w-2.5 group-hover:bg-[var(--accent)] transition-all duration-200" />
-                    <span>{skill}</span>
+                    <span className="w-1.5 h-[1px] shrink-0 bg-[var(--accent)]/60 group-hover:w-2 group-hover:bg-[var(--accent)] transition-all duration-200" />
+                    <span className="truncate">{skill}</span>
                   </li>
                 ))}
               </ul>

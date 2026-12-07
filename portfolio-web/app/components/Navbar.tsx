@@ -227,11 +227,10 @@ export default function Navbar() {
                   type="button"
                   onClick={() => handleNavClick(sec.id)}
                   aria-label={sec.label}
-                  className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
-                    isActive
-                      ? "text-[var(--on-accent)]"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-raised)]"
-                  }`}
+                  className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${isActive
+                    ? "text-[var(--on-accent)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-raised)]"
+                    }`}
                 >
                   {isActive && (
                     <motion.span
@@ -278,11 +277,10 @@ export default function Navbar() {
             onClick={() => setDrawerOpen((prev) => !prev)}
             aria-expanded={drawerOpen}
             aria-label={drawerOpen ? "Close full menu" : "Open full menu"}
-            className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
-              drawerOpen
-                ? "bg-[var(--accent)] text-[var(--on-accent)]"
-                : "text-[var(--text)] bg-[var(--bg-raised)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
-            }`}
+            className={`group relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${drawerOpen
+              ? "bg-[var(--accent)] text-[var(--on-accent)]"
+              : "text-[var(--text)] bg-[var(--bg-raised)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+              }`}
           >
             {drawerOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             <span
@@ -407,11 +405,10 @@ export default function Navbar() {
                     >
                       <div className="flex items-center gap-4">
                         <span
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${
-                            isActive
-                              ? "bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]"
-                              : "border-dashed border-[var(--line-strong)] text-[var(--text-muted)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
-                          }`}
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${isActive
+                            ? "bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]"
+                            : "border-dashed border-[var(--line-strong)] text-[var(--text-muted)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+                            }`}
                         >
                           <Icon className="w-4 h-4" />
                         </span>
@@ -421,11 +418,10 @@ export default function Navbar() {
                               {sec.code}
                             </span>
                             <span
-                              className={`text-lg sm:text-xl font-bold tracking-tight transition-colors ${
-                                isActive
-                                  ? "text-[var(--accent)]"
-                                  : "text-[var(--text)] group-hover:text-[var(--accent)]"
-                              }`}
+                              className={`text-lg sm:text-xl font-bold tracking-tight transition-colors ${isActive
+                                ? "text-[var(--accent)]"
+                                : "text-[var(--text)] group-hover:text-[var(--accent)]"
+                                }`}
                             >
                               <KineticText>{sec.label}</KineticText>
                             </span>

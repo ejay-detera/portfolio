@@ -173,16 +173,16 @@ export default function Certificates() {
     <section
       id="credentials"
       ref={sectionRef}
-      className="py-16 sm:py-24 lg:py-28 bg-[var(--bg-raised)] border-b border-dashed border-[var(--line)]"
+      className="min-h-dvh lg:h-dvh flex flex-col justify-center py-10 lg:py-6 bg-[var(--bg)] border-b border-dashed border-[var(--line)] overflow-hidden"
     >
-      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-12 space-y-10 sm:space-y-12">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-6">
         {/* Header */}
-        <div className="space-y-3">
+        <div className="space-y-1.5">
           <span className="text-eyebrow text-[var(--accent)]">Credentials</span>
           <h2 className="text-h2 text-[var(--text)] tracking-tight">
             Recognitions and certifications
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
             Hover or select any credential to inspect its verified certificate live without leaving
             the page.
           </p>
@@ -191,7 +191,7 @@ export default function Certificates() {
         {/* ================================================================
             SPLIT-PANE LIVE CREDENTIAL INSPECTOR (Desktop) + INLINE ACCORDION (Mobile)
            ================================================================ */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Left 7 Cols: Credential Index Rows */}
           <div className="lg:col-span-7 border-y border-dashed border-[var(--line)] divide-y divide-dashed divide-[var(--line)]">
             {CERTIFICATES.map((cert) => {
@@ -208,36 +208,39 @@ export default function Certificates() {
                       setSelectedId(cert.id);
                       setExpandedMobileId((prev) => (prev === cert.id ? null : cert.id));
                     }}
-                    className={`group relative w-full text-left py-5 px-4 sm:px-5 flex items-center justify-between gap-4 transition-colors cursor-pointer ${isSelected ? "bg-[var(--bg)]" : "hover:bg-[var(--bg)]/60"
-                      }`}
+                    className={`group relative w-full text-left py-2.5 sm:py-3 px-4 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                      isSelected ? "bg-[var(--bg-raised)]" : "hover:bg-[var(--bg-raised)]/60"
+                    }`}
                   >
-                    {/* Active Left Accent Rail */}
                     <span
                       aria-hidden="true"
-                      className={`absolute top-0 bottom-0 left-0 w-[3px] bg-[var(--accent)] origin-top transition-transform duration-200 ${isSelected ? "scale-y-100" : "scale-y-0 group-hover:scale-y-75"
-                        }`}
+                      className={`absolute top-0 bottom-0 left-0 w-[3px] bg-[var(--accent)] origin-top transition-transform duration-200 ${
+                        isSelected ? "scale-y-100" : "scale-y-0 group-hover:scale-y-75"
+                      }`}
                     />
 
-                    <div className="flex items-start gap-4 min-w-0">
+                    <div className="flex items-start gap-3.5 min-w-0">
                       <span
-                        className={`text-xs font-bold tabular-nums pt-1 transition-colors ${isSelected
-                          ? "text-[var(--highlight)]"
-                          : "text-[var(--text-faint)] group-hover:text-[var(--highlight)]"
-                          }`}
+                        className={`text-xs font-bold tabular-nums pt-0.5 transition-colors ${
+                          isSelected
+                            ? "text-[var(--highlight)]"
+                            : "text-[var(--text-faint)] group-hover:text-[var(--highlight)]"
+                        }`}
                       >
                         {cert.index}
                       </span>
 
-                      <div className="min-w-0 space-y-1">
+                      <div className="min-w-0 space-y-0.5">
                         <div
-                          className={`text-base sm:text-lg font-semibold tracking-tight transition-colors ${isSelected
-                            ? "text-[var(--accent)]"
-                            : "text-[var(--text)] group-hover:text-[var(--accent)]"
-                            }`}
+                          className={`text-sm sm:text-base font-semibold tracking-tight transition-colors ${
+                            isSelected
+                              ? "text-[var(--accent)]"
+                              : "text-[var(--text)] group-hover:text-[var(--accent)]"
+                          }`}
                         >
                           {cert.title}
                         </div>
-                        <div className="text-xs text-[var(--text-muted)]">
+                        <div className="text-xs text-[var(--text-muted)] truncate">
                           {cert.issuer} ·{" "}
                           <span className="tabular-nums text-[var(--text-faint)]">
                             {cert.year}
@@ -264,7 +267,7 @@ export default function Certificates() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.28, ease: ease.out }}
-                        className="lg:hidden overflow-hidden bg-[var(--bg)] border-t border-dashed border-[var(--line)]"
+                        className="lg:hidden overflow-hidden bg-[var(--bg-raised)] border-t border-dashed border-[var(--line)]"
                       >
                         <div className="p-4 space-y-3">
                           <div className="relative aspect-[4/3] w-full border border-dashed border-[var(--line-strong)] bg-[var(--bg-sunken)]">
@@ -309,12 +312,12 @@ export default function Certificates() {
             })}
           </div>
 
-          {/* Right 5 Cols: Desktop Sticky Live Preview Plate */}
-          <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-10">
-            <div className="group relative border border-dashed border-[var(--line-strong)] bg-[var(--bg)] p-5 space-y-4">
+          {/* Right 5 Cols: Desktop Live Preview Plate */}
+          <div className="hidden lg:block lg:col-span-5">
+            <div className="group relative border border-dashed border-[var(--line-strong)] bg-[var(--bg-raised)] p-4 space-y-3.5">
               <CornerTicks />
 
-              <div className="flex items-center justify-between gap-3 border-b border-dashed border-[var(--line)] pb-3">
+              <div className="flex items-center justify-between gap-3 border-b border-dashed border-[var(--line)] pb-2.5">
                 <div className="min-w-0">
                   <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
                     Certificate Preview · {activeCert.index}
@@ -335,11 +338,11 @@ export default function Certificates() {
                   animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
                   exit={{ opacity: 0.35 }}
                   transition={{ duration: 0.28, ease: ease.out }}
-                  className="space-y-4"
+                  className="space-y-3"
                 >
                   <div
                     onClick={() => setFullscreenOpen(true)}
-                    className="relative aspect-[4/3] w-full overflow-hidden border border-dashed border-[var(--line)] bg-[var(--bg-sunken)] cursor-pointer"
+                    className="relative aspect-[4/3] max-h-[38vh] w-full overflow-hidden border border-dashed border-[var(--line)] bg-[var(--bg-sunken)] cursor-pointer"
                   >
                     <Image
                       src={activeCert.image}
@@ -350,13 +353,13 @@ export default function Certificates() {
                     />
                   </div>
 
-                  <p className="text-xs text-[var(--text-body)] leading-relaxed">
+                  <p className="text-xs text-[var(--text-body)] line-clamp-2 leading-relaxed">
                     {activeCert.description}
                   </p>
                 </motion.div>
               </AnimatePresence>
 
-              <div className="pt-3 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="pt-2.5 border-t border-dashed border-[var(--line)] flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setFullscreenOpen(true)}
