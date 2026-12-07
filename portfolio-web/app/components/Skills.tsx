@@ -1,8 +1,15 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Stack } from "@lucasmarkes/hairline/react";
+import { CornerTicks } from "./KineticPrimitives";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const SKILL_GROUPS = [
   {
@@ -38,280 +45,100 @@ const SKILL_GROUPS = [
 ];
 
 export default function Skills() {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [maxIndex, setMaxIndex] = useState(3);
-  const [direction, setDirection] = useState<"forward" | "backward">("forward");
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) return;
 
-  // Calculate visible columns and max index based on viewport width
-  const updateBounds = useCallback(() => {
-    if (typeof window === "undefined") return;
-    const w = window.innerWidth;
-    const visibleCols = w >= 1024 ? 3 : w >= 640 ? 2 : 1;
-    const newMax = Math.max(0, SKILL_GROUPS.length - visibleCols);
-    setMaxIndex(newMax);
-    setCurrentIndex((prev) => Math.min(prev, newMax));
-  }, []);
-
-  useEffect(() => {
-    updateBounds();
-    window.addEventListener("resize", updateBounds);
-    return () => window.removeEventListener("resize", updateBounds);
-  }, [updateBounds]);
-
-  // Animate track position and card contents whenever currentIndex changes
-  const animateToIndex = useCallback(
-    (nextIdx: number, dir: "forward" | "backward") => {
-      if (!trackRef.current || !cardRefs.current[0]) return;
-
-      const cardWidth = cardRefs.current[0].offsetWidth;
-      const targetX = -nextIdx * cardWidth;
-
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      // 1. Glide track horizontally with GSAP
-      gsap.to(trackRef.current, {
-        x: targetX,
-        duration: prefersReducedMotion ? 0 : 0.7,
-        ease: "power3.inOut",
-        overwrite: "auto",
-      });
-
-      if (prefersReducedMotion) return;
-
-      // 2. Animate cards and their skill rows for tactile visual feedback on change
-      const shiftX = dir === "forward" ? 28 : -28;
-      cardRefs.current.forEach((card, i) => {
-        if (!card) return;
-        const heading = card.querySelector("h3");
-        const items = card.querySelectorAll("li");
-
-        gsap.fromTo(
-          card,
-          { opacity: 0.55 },
-          {
-            opacity: 1,
-            duration: 0.55,
-            ease: "expo.out",
-            overwrite: "auto",
-          }
-        );
-
-        if (heading) {
-          gsap.fromTo(
-            heading,
-            { x: shiftX * 0.6, opacity: 0.4 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.6,
-              ease: "expo.out",
-              overwrite: "auto",
-            }
-          );
-        }
-
-        if (items.length) {
-          gsap.fromTo(
-            items,
-            { x: shiftX, opacity: 0.25 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 0.65,
-              stagger: 0.035,
-              ease: "expo.out",
-               delay: (i - nextIdx) * 0.03 > 0 ? (i - nextIdx) * 0.03 : 0,
-              overwrite: "auto",
-            }
-          );
-        }
+      gsap.from(".skill-card-reveal", {
+        y: 14,
+        duration: 0.65,
+        stagger: 0.045,
+        ease: "expo.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".skills-matrix",
+          start: "top 85%",
+          once: true,
+        },
       });
     },
-    []
+    { scope: sectionRef }
   );
-
-  const currentIndexRef = useRef(0);
-
-  // Sync track x only on window resize
-  useEffect(() => {
-    const handleResize = () => {
-      if (!trackRef.current || !cardRefs.current[0]) return;
-      const cardWidth = cardRefs.current[0].offsetWidth;
-      gsap.set(trackRef.current, { x: -currentIndexRef.current * cardWidth });
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const handlePrev = () => {
-    if (currentIndex <= 0) return;
-    const nextIdx = Math.max(0, currentIndex - 1);
-    const nextDir: "forward" | "backward" = nextIdx === 0 ? "forward" : "backward";
-    currentIndexRef.current = nextIdx;
-    setDirection(nextDir);
-    setCurrentIndex(nextIdx);
-    animateToIndex(nextIdx, "backward");
-  };
-
-  const handleNext = () => {
-    if (currentIndex >= maxIndex) return;
-    const nextIdx = Math.min(maxIndex, currentIndex + 1);
-    const nextDir: "forward" | "backward" = nextIdx >= maxIndex ? "backward" : "forward";
-    currentIndexRef.current = nextIdx;
-    setDirection(nextDir);
-    setCurrentIndex(nextIdx);
-    animateToIndex(nextIdx, "forward");
-  };
-
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-  };
-
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
-    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
-    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 40) {
-      if (deltaX < 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
-    }
-    touchStartX.current = null;
-    touchStartY.current = null;
-  };
-
-  const atStart = currentIndex <= 0;
-  const atEnd = currentIndex >= maxIndex;
-
-  // Dynamic orange highlight:
-  // Orange is on Right while advancing; once the end is reached, Orange switches to Left to return
-  const isLeftOrange = atEnd || (direction === "backward" && !atStart);
-  const isRightOrange = !isLeftOrange;
 
   return (
     <section
       id="skills"
-      className="min-h-screen flex flex-col justify-center py-16 sm:py-24 bg-[var(--bg)] border-b border-[var(--line)]"
+      ref={sectionRef}
+      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12 space-y-12">
-
-        {/* Header Bar: Title + Dynamic Circular Navigation Buttons (hidden on mobile, swipe used instead) */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-2">
-          <div className="space-y-3">
-            <span className="text-eyebrow text-[var(--accent)]">/ MY SKILLS</span>
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
+        {/* Header Split: Title & Narrative + Free-Floating Hairline Call-Stack Figure */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-7 space-y-3">
+            <span className="text-eyebrow text-[var(--accent)]">Skills</span>
             <h2 className="text-h2 text-[var(--text)] tracking-tight">
-              An extensive list of skills
+              Full-stack capability matrix
             </h2>
+            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[52ch] leading-relaxed">
+              Every tool below has shipped inside production, hackathon, or commissioned systems —
+              organized transparently without hidden carousel panels.
+            </p>
           </div>
 
-          {/* Prev/Next Circular 56px Buttons: hidden on mobile, swipe replaces it */}
-          <div className="hidden sm:flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handlePrev}
-              disabled={atStart}
-              aria-label="Previous skill group"
-              className={`group w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-                isLeftOrange
-                  ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-press)] text-[var(--on-accent)] cursor-pointer hover:scale-105 active:scale-95"
-                  : atStart
-                  ? "border border-[var(--line)] text-[var(--text-faint)] opacity-45 cursor-not-allowed"
-                  : "border border-[var(--line-strong)] hover:border-[var(--text)] text-[var(--text)] cursor-pointer"
-              }`}
-            >
-              <ArrowLeft
-                className={`w-5 h-5 transition-transform duration-200 ${
-                  !atStart ? "group-hover:-translate-x-1" : ""
-                }`}
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-[360px] hairline-surface-base">
+              <Stack
+                play
+                intensity={0.62}
+                theme="dark"
+                label="Interactive five-layer isometric call stack diagram"
               />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={atEnd}
-              aria-label="Next skill group"
-              className={`group w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-                isRightOrange
-                  ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-press)] text-[var(--on-accent)] cursor-pointer hover:scale-105 active:scale-95"
-                  : atEnd
-                  ? "border border-[var(--line)] text-[var(--text-faint)] opacity-45 cursor-not-allowed"
-                  : "border border-[var(--line-strong)] hover:border-[var(--text)] text-[var(--text)] cursor-pointer"
-              }`}
-            >
-              <ArrowRight
-                className={`w-5 h-5 transition-transform duration-200 ${
-                  !atEnd ? "group-hover:translate-x-1" : ""
-                }`}
-              />
-            </button>
+            </div>
           </div>
         </div>
 
-        {/* Animated Horizontal Track Viewport with Touch Swipe */}
-        <div
-          ref={viewportRef}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-          className="relative overflow-hidden border-y border-[var(--line)] select-none touch-pan-y"
-        >
-          {/* Top Hairline Progress Indicator */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-transparent z-10 pointer-events-none">
+        {/* 3x2 Dashed Capability Matrix */}
+        <div className="skills-matrix grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border border-dashed border-[var(--line-strong)]/65 gap-[1px] bg-[var(--line-strong)]/35">
+          {SKILL_GROUPS.map((group) => (
             <div
-              className="h-full bg-[var(--accent)] transition-transform duration-500 ease-out origin-left"
-              style={{
-                transform: `scaleX(${maxIndex > 0 ? (currentIndex + 1) / (maxIndex + 1) : 1})`,
-              }}
-            />
-          </div>
+              key={group.title}
+              className="skill-card-reveal group relative hover:z-20 p-6 sm:p-7 space-y-4 bg-[var(--bg)] hover:bg-[var(--bg-raised)] hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
+            >
+              <CornerTicks />
 
-          <div
-            ref={trackRef}
-            className="flex divide-x divide-[var(--line)] will-change-transform"
-          >
-            {SKILL_GROUPS.map((group, idx) => (
+              {/* Animated top accent trace line */}
               <div
-                key={group.title}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                className="w-full sm:w-1/2 lg:w-1/3 flex-shrink-0 p-8 sm:p-10 space-y-6 bg-[var(--bg)] hover:bg-[var(--bg-raised)] transition-colors"
-              >
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-h3 text-[var(--text)] tracking-tight">
-                    {group.title}
-                  </h3>
-                  <span className="text-xs font-semibold tabular-nums text-[var(--text-faint)]">
-                    {group.index}
-                  </span>
-                </div>
-                <ul className="space-y-3">
-                  {group.skills.map((skill) => (
-                    <li
-                      key={skill}
-                      className="text-sm sm:text-base text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-                    >
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
+                aria-hidden="true"
+                className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+              />
 
+              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-[var(--line)] group-hover:border-[var(--accent)]/40 pb-3 transition-colors duration-300">
+                <h3 className="text-h3 text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-300 ease-out">
+                  {group.title}
+                </h3>
+                <span className="text-xs font-bold tabular-nums text-[var(--highlight)] transition-transform duration-300 group-hover:-translate-y-0.5">
+                  {group.index}
+                </span>
+              </div>
+
+              <ul className="space-y-2.5">
+                {group.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="group/item flex items-center gap-2.5 text-sm text-[var(--text-muted)] group-hover:text-[var(--text-body)] hover:translate-x-2 hover:text-[var(--highlight)] transition-all duration-200 ease-out"
+                  >
+                    <span className="w-1.5 h-[1px] shrink-0 bg-[var(--accent)]/60 group-hover:w-3 group-hover:bg-[var(--accent)] group-hover/item:w-4 group-hover/item:bg-[var(--highlight)] transition-all duration-200" />
+                    <span>{skill}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
-

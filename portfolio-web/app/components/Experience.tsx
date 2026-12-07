@@ -1,10 +1,23 @@
 "use client";
 
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Branches } from "@lucasmarkes/hairline/react";
+import { CornerTicks } from "./KineticPrimitives";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
 interface Milestone {
   id: string;
   role: string;
   organization: string;
+  employmentType?: string;
   period: string;
+  location: string;
   current?: boolean;
   description: string[];
   skills: string[];
@@ -12,128 +25,213 @@ interface Milestone {
 
 const MILESTONES: Milestone[] = [
   {
-    id: "freelance",
-    role: "Full-Stack Software Developer",
-    organization: "Freelance & Client Commissions",
-    period: "Jan 2026 – Present",
+    id: "gdg-colead",
+    role: "Software Development Co-Lead",
+    organization: "Google Developer Groups on Campus PUP",
+    employmentType: "Full-time",
+    period: "Oct 2026 – Present",
+    location: "Manila, National Capital Region, Philippines · Hybrid",
     current: true,
     description: [
-      "Architected and delivered customized web applications using Next.js, React, and Tailwind CSS for external academic and commercial clients.",
-      "Engineered full database workflows, ERD modeling, and API routes ensuring fast sub-second response times.",
-      "Conducted extensive code refactoring, ensuring production maintainability and responsive mobile UX.",
+      "Co-leading the Software team at GDG on Campus PUP across student engineering tracks.",
+      "Mentor and oversee web development cadets, propose and manage chapter activities, and teach technical study jams to help students grow as developers.",
     ],
-    skills: ["Next.js", "React", "TypeScript", "Tailwind CSS", "PostgreSQL"],
+    skills: ["Leadership", "Software Development", "Technical Mentorship"],
   },
   {
-    id: "cis",
-    role: "Lead Frontend Developer",
-    organization: "Commonwealth Information Society",
-    period: "Oct 2025 – Jul 2026",
+    id: "cit-lead",
+    role: "Frontend Developer Lead",
+    organization: "Commonwealth Information Technology",
+    employmentType: "Full-time",
+    period: "Aug 2025 – Oct 2026",
+    location: "Quezon City, National Capital Region, Philippines · On-site",
     current: false,
     description: [
-      "Direct the overall UI/UX direction, producing high-fidelity design systems and interactive prototypes in Figma.",
-      "Architected key system components including database ERDs and structured repository workflows for the engineering team.",
-      "Trained and mentored junior frontend engineers in modern React, Tailwind CSS, and clean architectural principles.",
+      "Served as Frontend Lead for a system development project, handling UI implementation and architecture.",
+      "Coordinated closely with the engineering team to deliver a functional, maintainable, and user-friendly application.",
     ],
-    skills: ["Figma", "System Architecture", "React", "Tailwind CSS", "Mentorship"],
+    skills: ["Web Development", "Software Development", "Frontend Architecture"],
   },
   {
-    id: "gdg",
-    role: "Frontend Developer",
-    organization: "Google Developers Group on Campus",
-    period: "Oct 2025 – May 2026",
+    id: "gdg-cadet",
+    role: "Web Development Cadet",
+    organization: "Google Developers Group",
+    employmentType: "Full-time",
+    period: "Nov 2024 – Oct 2026",
+    location: "Quezon City, National Capital Region, Philippines · Remote",
     current: false,
     description: [
-      "Engineered core pages and interactive dashboards using Next.js and Tailwind CSS.",
-      "Constructed a modular library of reusable components translating community needs into production UI.",
-      "Investigated and eliminated client-side bottlenecks and rendering glitches across diverse browser viewports.",
+      "Participated actively in community Study Jams covering modern full-stack workflows.",
+      "Refined practical web and software development skills using curated engineering resources and peer code reviews.",
     ],
-    skills: ["Next.js", "Component Libraries", "Tailwind CSS", "Performance Tuning"],
+    skills: ["Web Development", "Software Development"],
+  },
+  {
+    id: "siklaw",
+    role: "Associate Esports Director for MLBB",
+    organization: "Siklaw Esports",
+    employmentType: "Full-time",
+    period: "Nov 2025 – Jun 2026",
+    location: "Quezon City, National Capital Region, Philippines · On-site",
+    current: false,
+    description: [
+      "Served as analyst and coach for the competitive Mobile Legends: Bang Bang roster.",
+      "Facilitated and oversaw structured tryouts evaluating 50 participating players across team synergy and strategy.",
+    ],
+    skills: ["Leadership", "Strategic Analysis", "Team Operations"],
+  },
+  {
+    id: "freelance",
+    role: "Freelance Developer",
+    organization: "Freelance",
+    employmentType: "Freelance",
+    period: "Aug 2025 – Feb 2026",
+    location: "Philippines · Remote",
+    current: false,
+    description: [
+      "Developed full-stack modules using Next.js and relational database backends.",
+      "Built responsive frontend interfaces across multiple client capstone systems delivered on schedule.",
+    ],
+    skills: ["Next.js", "Web Development", "Full-Stack Systems"],
   },
   {
     id: "pupqc",
     role: "Bachelor of Science in Information Technology (BSIT)",
-    organization: "Polytechnic University of the Philippines - Quezon City Campus",
+    organization: "Polytechnic University of the Philippines – Quezon City Campus",
+    employmentType: "Education",
     period: "2023 – 2027",
+    location: "Quezon City, National Capital Region, Philippines",
     current: false,
     description: [
-      "Focusing on advanced database systems, software engineering, cloud computing, and systems analysis.",
-      "Consistently applying academic rigor to real-world software products, client capstones, and community tools.",
-      "Active developer and competitor in regional and international ASEAN hackathons.",
+      "Coursework focused on database management systems, software engineering, cloud architecture, and systems analysis.",
+      "Active developer and competitor across national and ASEAN regional hackathons.",
     ],
-    skills: ["Database Modeling", "Software Engineering", "Systems Analysis", "Cloud Architecture"],
+    skills: ["Database Modeling", "Software Engineering", "Systems Analysis"],
   },
 ];
 
 export default function Experience() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) return;
+
+      gsap.from(".exp-row-reveal", {
+        y: 14,
+        duration: 0.65,
+        stagger: 0.05,
+        ease: "expo.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: ".exp-ledger",
+          start: "top 85%",
+          once: true,
+        },
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
     <section
       id="experience"
-      className="py-20 sm:py-28 lg:py-36 bg-[var(--bg)] border-b border-[var(--line)]"
+      ref={sectionRef}
+      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-12 space-y-12">
-        
-        {/* Header */}
-        <div className="space-y-3 pb-4">
-          <span className="text-eyebrow text-[var(--accent)]">/ EXPERIENCE & EDUCATION</span>
-          <h2 className="text-h2 text-[var(--text)] tracking-tight">
-            Where I&apos;ve contributed
-          </h2>
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
+        {/* Header Split: Title & Narrative + Free-Floating Hairline Branches Figure */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3">
+            <span className="text-eyebrow text-[var(--accent)]">Experience & Education</span>
+            <h2 className="text-h2 text-[var(--text)] tracking-tight">
+              Where I&apos;ve contributed
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
+              Technical leadership, frontend engineering, freelance delivery, and community
+              mentorship alongside BSIT studies at PUP Quezon City.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-[360px] hairline-surface-raised">
+              <Branches
+                play
+                intensity={0.62}
+                theme="dark"
+                label="Interactive isometric git commit branch diagram"
+              />
+            </div>
+          </div>
         </div>
 
-        {/* 2-Column Ledger: Date on left, details on right */}
-        <div className="border-t border-[var(--line)] divide-y divide-[var(--line)]">
-          {MILESTONES.map((item) => (
+        {/* 3x2 Dashed Experience & Education Matrix */}
+        <div className="exp-ledger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-dashed border-[var(--line-strong)]/65 gap-[1px] bg-[var(--line-strong)]/35">
+          {MILESTONES.map((item, idx) => (
             <article
               key={item.id}
-              className="py-8 sm:py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-start hover:bg-[var(--bg-raised)] transition-colors px-2 sm:px-4"
+              className="exp-row-reveal group relative hover:z-20 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[var(--bg-raised)] hover:bg-[var(--bg)] hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
             >
-              {/* Left Column: Date Range + Dandelion Current Dot */}
-              <div className="md:col-span-4 space-y-2">
-                <div className="text-sm font-semibold tabular-nums text-[var(--text-muted)]">
-                  {item.period}
-                </div>
-                {item.current && (
-                  <div className="flex items-center gap-2 text-xs font-medium text-[var(--text)]">
-                    <span className="w-2 h-2 rounded-full bg-[var(--highlight)] shrink-0" />
-                    <span>Current</span>
-                  </div>
-                )}
-              </div>
+              <CornerTicks />
 
-              {/* Right Column: Role, Org, Bullets & Skills */}
-              <div className="md:col-span-8 space-y-4">
-                <div className="space-y-1">
-                  <h3 className="text-h3 text-[var(--text)] tracking-tight">
+              {/* Animated Top Accent Bar */}
+              <div
+                aria-hidden="true"
+                className="absolute top-0 left-0 right-0 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+              />
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold tabular-nums text-[var(--accent)]">
+                    {item.period}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {item.current && (
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--highlight)]">
+                        <span className="w-2 h-2 rounded-full bg-[var(--highlight)]" />
+                        Current
+                      </span>
+                    )}
+                    <span className="font-bold tabular-nums text-[var(--highlight)] transition-transform duration-300 group-hover:-translate-y-0.5">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold text-[var(--text)] tracking-tight group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-300 ease-out leading-snug">
                     {item.role}
                   </h3>
-                  <p className="text-sm text-[var(--text-muted)] font-medium">
+                  <p className="text-xs font-semibold text-[var(--text-body)] mt-1">
                     {item.organization}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                    {item.location}
                   </p>
                 </div>
 
                 <ul className="space-y-2">
-                  {item.description.map((point, idx) => (
+                  {item.description.map((point, pIdx) => (
                     <li
-                      key={idx}
-                      className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-body)] leading-relaxed"
+                      key={pIdx}
+                      className="flex items-start gap-2 text-xs text-[var(--text-body)] group-hover:text-[var(--text)] transition-colors duration-200 leading-relaxed"
                     >
-                      <span className="text-[var(--accent)] select-none mt-0.5">—</span>
+                      <span className="text-[var(--accent)] select-none transition-transform duration-300 group-hover:translate-x-0.5">
+                        —
+                      </span>
                       <span>{point}</span>
                     </li>
                   ))}
                 </ul>
+              </div>
 
-                {/* Plain Comma-Separated Skills */}
-                <div className="pt-1 text-xs text-[var(--text-faint)]">
-                  <span className="text-[var(--text-muted)] font-medium">Domain: </span>
-                  <span>{item.skills.join(", ")}</span>
-                </div>
+              <div className="pt-2.5 border-t border-dashed border-[var(--line)] group-hover:border-[var(--accent)]/40 text-[11px] text-[var(--text-muted)] group-hover:text-[var(--text-body)] transition-colors duration-200">
+                {item.skills.join(" · ")}
               </div>
             </article>
           ))}
         </div>
-
       </div>
     </section>
   );

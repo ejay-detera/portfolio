@@ -6,7 +6,7 @@
 }
 
 :root {
-  /* Surfaces: gray-black (DESIGN.md §3) */
+  /* Surfaces: warm gray-black (preserved) */
   --bg:            oklch(0.19 0.005 60);  /* ~#171615 base */
   --bg-raised:     oklch(0.225 0.006 60); /* ~#1e1d1b alternate sections */
   --bg-sunken:     oklch(0.16 0.005 60);  /* ~#121110 inputs, wells */
@@ -33,6 +33,10 @@
   --danger:        oklch(0.68 0.20 25);
   --success:       oklch(0.75 0.16 155);
 
+  /* Flat overlay scrims (zero backdrop-filter lag) */
+  --scrim:         oklch(0.13 0.005 60 / 0.86);
+  --scrim-strong:  oklch(0.13 0.005 60 / 0.94);
+
   color-scheme: dark;
 }
 
@@ -53,30 +57,30 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Fluid Typography Scale (DESIGN.md §4) */
+/* Fluid Typography Scale (Hanken Grotesk) */
 .text-display {
-  font-size: clamp(2.75rem, 7vw, 5.5rem);
-  line-height: 1.0;
+  font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+  line-height: 0.96;
   letter-spacing: -0.03em;
   font-weight: 700;
 }
 
 .text-h2 {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  line-height: 1.08;
+  font-size: clamp(1.9rem, 3.8vw, 3.15rem);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   font-weight: 700;
 }
 
 .text-h3 {
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
   line-height: 1.2;
   letter-spacing: -0.01em;
   font-weight: 600;
 }
 
 .text-stat {
-  font-size: clamp(3rem, 6vw, 5rem);
+  font-size: clamp(2.75rem, 5.4vw, 4.75rem);
   line-height: 1;
   letter-spacing: -0.03em;
   font-weight: 700;
@@ -106,6 +110,119 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Dashed Blueprint Rules */
+.rule-dashed-b {
+  border-bottom: 1px dashed var(--line);
+}
+
+.rule-dashed-t {
+  border-top: 1px dashed var(--line);
+}
+
+.rule-dashed-r {
+  border-right: 1px dashed var(--line);
+}
+
+.rule-dashed-l {
+  border-left: 1px dashed var(--line);
+}
+
+/* Vertical Rail Label */
+.vertical-rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* @lucasmarkes/hairline OKLCH Theme Scopes */
+.hairline-surface-base {
+  --hairline-plate: #171615;
+  --hairline-hi: #f97316;
+  --hairline-edge: #f5f2eb;
+  --hairline-mid: #635f59;
+  --hairline-lo: #383531;
+  --hairline-stroke: 0.95;
+}
+
+.hairline-surface-raised {
+  --hairline-plate: #1e1d1b;
+  --hairline-hi: #f97316;
+  --hairline-edge: #f5f2eb;
+  --hairline-mid: #66625c;
+  --hairline-lo: #3c3935;
+  --hairline-stroke: 0.95;
+}
+
+/* Kinetic Dual-Slot Hover Text Roll */
+.kinetic-slot-wrap {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.kinetic-slot-primary,
+.kinetic-slot-secondary {
+  display: inline-block;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.kinetic-slot-secondary {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(115%);
+}
+
+.group:hover .kinetic-slot-primary,
+.kinetic-trigger:hover .kinetic-slot-primary,
+.group:focus-visible .kinetic-slot-primary,
+.kinetic-trigger:focus-visible .kinetic-slot-primary {
+  transform: translateY(-115%);
+}
+
+.group:hover .kinetic-slot-secondary,
+.kinetic-trigger:hover .kinetic-slot-secondary,
+.group:focus-visible .kinetic-slot-secondary,
+.kinetic-trigger:focus-visible .kinetic-slot-secondary {
+  transform: translateY(0%);
+}
+
+/* Diagonal / Directional Arrow Swap */
+.kinetic-arrow-wrap {
+  position: relative;
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
+
+.kinetic-arrow-a,
+.kinetic-arrow-b {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kinetic-arrow-b {
+  transform: translate(-110%, 110%);
+}
+
+.group:hover .kinetic-arrow-a,
+.kinetic-trigger:hover .kinetic-arrow-a {
+  transform: translate(110%, -110%);
+}
+
+.group:hover .kinetic-arrow-b,
+.kinetic-trigger:hover .kinetic-arrow-b {
+  transform: translate(0, 0);
 }
 
 /* Browser Surface Theming */
@@ -150,6 +267,14 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .kinetic-slot-primary,
+  .kinetic-slot-secondary,
+  .kinetic-arrow-a,
+  .kinetic-arrow-b {
+    transition: none !important;
+    transform: none !important;
+  }
+
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

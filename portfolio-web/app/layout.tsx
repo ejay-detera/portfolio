@@ -12,11 +12,12 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "E-jay P. Detera — Full-Stack Developer",
+  title: "E-jay P. Detera — Software Engineer",
   description:
-    "Portfolio of E-jay P. Detera — Full-stack developer and BSIT Student at PUP Quezon City building resilient web applications, mobile systems, and normalized databases that hold up in production.",
+    "Portfolio of E-jay P. Detera — Software Engineer and BSIT Student at PUP Quezon City building resilient web applications, mobile systems, and normalized databases that hold up in production.",
   keywords: [
     "E-jay Detera",
+    "Software Engineer",
     "Full-Stack Developer",
     "Next.js",
     "React",
