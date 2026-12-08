@@ -1,15 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Branches } from "@lucasmarkes/hairline/react";
 import { CornerTicks } from "./KineticPrimitives";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+import FilmGrainOverlay from "./FilmGrainOverlay";
 
 interface Milestone {
   id: string;
@@ -111,36 +104,13 @@ const MILESTONES: Milestone[] = [
 ];
 
 export default function Experience() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
-
-      gsap.from(".exp-row-reveal", {
-        y: 14,
-        duration: 0.65,
-        stagger: 0.05,
-        ease: "expo.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: ".exp-ledger",
-          start: "top 85%",
-          once: true,
-        },
-      });
-    },
-    { scope: sectionRef }
-  );
-
   return (
     <section
       id="experience"
-      ref={sectionRef}
-      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
+      className="relative overflow-x-clip min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[oklch(0.225_0.006_60_/_0.92)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
+      <FilmGrainOverlay />
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
         {/* Header Split: Title & Narrative + Free-Floating Hairline Branches Figure */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
@@ -171,7 +141,7 @@ export default function Experience() {
           {MILESTONES.map((item, idx) => (
             <article
               key={item.id}
-              className="exp-row-reveal group relative hover:z-20 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[var(--bg-raised)] hover:bg-[var(--bg)] hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
+              className="exp-row-reveal group relative hover:z-20 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[var(--bg-raised)]/85 hover:bg-[var(--bg)]/92 hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
             >
               <CornerTicks />
 

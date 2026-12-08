@@ -11,6 +11,7 @@ import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { useResumeViewer } from "./ResumeDrawer";
+import FilmGrainOverlay from "./FilmGrainOverlay";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -90,9 +91,10 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="min-h-dvh flex flex-col justify-between lg:pl-[76px] bg-[var(--bg-raised)]"
+      className="relative z-10 overflow-x-clip min-h-dvh flex flex-col justify-between lg:pl-[76px] bg-[oklch(0.225_0.006_60_/_0.92)]"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-16 sm:pt-20 pb-8 flex-1 flex flex-col justify-between gap-10">
+      <FilmGrainOverlay />
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 pt-16 sm:pt-20 pb-8 flex-1 flex flex-col justify-between gap-10">
         {/* Eyebrow */}
         <div>
           <span className="text-eyebrow text-[var(--accent)]">Contact</span>
