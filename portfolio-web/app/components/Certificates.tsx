@@ -144,7 +144,7 @@ export default function Certificates() {
     <section
       id="credentials"
       ref={sectionRef}
-      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
+      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-transparent border-b border-dashed border-[var(--line-strong)]/60"
     >
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8">
         {/* Header */}
@@ -180,7 +180,7 @@ export default function Certificates() {
                       setExpandedMobileId((prev) => (prev === cert.id ? null : cert.id));
                     }}
                     className={`group relative w-full text-left py-2.5 sm:py-3 px-4 flex items-center justify-between gap-4 hover:-translate-y-0.5 hover:pl-5 transition-all duration-200 ease-out cursor-pointer ${
-                      isSelected ? "bg-[var(--bg-raised)]" : "hover:bg-[var(--bg-raised)]/60"
+                      isSelected ? "bg-[var(--bg-raised)]/85" : "bg-[var(--bg)]/55 hover:bg-[var(--bg-raised)]/65"
                     }`}
                   >
                     <span
@@ -285,7 +285,7 @@ export default function Certificates() {
 
           {/* Right 5 Cols: Desktop Live Preview Plate */}
           <div className="hidden lg:block lg:col-span-5">
-            <div className="group relative border border-dashed border-[var(--line-strong)] bg-[var(--bg-raised)] p-4 space-y-3.5">
+            <div className="group relative border border-dashed border-[var(--line-strong)] bg-[var(--bg-raised)]/88 p-4 space-y-3.5">
               <CornerTicks />
 
               <div className="flex items-center justify-between gap-3 border-b border-dashed border-[var(--line)] pb-2.5">
