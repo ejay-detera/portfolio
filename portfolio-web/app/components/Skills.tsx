@@ -1,15 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Stack } from "@lucasmarkes/hairline/react";
 import { CornerTicks } from "./KineticPrimitives";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const SKILL_GROUPS = [
   {
@@ -45,34 +37,10 @@ const SKILL_GROUPS = [
 ];
 
 export default function Skills() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
-
-      gsap.from(".skill-card-reveal", {
-        y: 14,
-        duration: 0.65,
-        stagger: 0.045,
-        ease: "expo.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: ".skills-matrix",
-          start: "top 85%",
-          once: true,
-        },
-      });
-    },
-    { scope: sectionRef }
-  );
-
   return (
     <section
       id="skills"
-      ref={sectionRef}
-      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
+      className="min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-transparent border-b border-dashed border-[var(--line-strong)]/60"
     >
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
         {/* Header Split: Title & Narrative + Free-Floating Hairline Call-Stack Figure */}
@@ -105,7 +73,7 @@ export default function Skills() {
           {SKILL_GROUPS.map((group) => (
             <div
               key={group.title}
-              className="skill-card-reveal group relative hover:z-20 p-6 sm:p-7 space-y-4 bg-[var(--bg)] hover:bg-[var(--bg-raised)] hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
+              className="skill-card-reveal group relative hover:z-20 p-6 sm:p-7 space-y-4 bg-[var(--bg)]/68 hover:bg-[var(--bg-raised)]/88 hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0"
             >
               <CornerTicks />
 

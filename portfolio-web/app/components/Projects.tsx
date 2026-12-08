@@ -1,10 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
 import { Layers, Cpu, GitBranch, FileText, ArrowLeft, ArrowRight } from "lucide-react";
 import { spring, ease } from "../lib/motion";
@@ -12,10 +9,7 @@ import { useSmoothScroll } from "./SmoothScrollProvider";
 import { KineticText, KineticArrow, CornerTicks } from "./KineticPrimitives";
 import WorkArchitectureFigure, { type WorkFilter } from "./WorkArchitectureFigure";
 import ProjectDrawer from "./ProjectDrawer";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+import FilmGrainOverlay from "./FilmGrainOverlay";
 
 export interface Project {
   id: string;
@@ -201,8 +195,6 @@ const PROJECTS: Project[] = [
 const FILTERS: WorkFilter[] = ["All", "Hackathon", "School", "Commissions"];
 
 export default function Projects() {
-  const spotlightRef = useRef<HTMLElement>(null);
-  const indexRef = useRef<HTMLElement>(null);
   const [activeFilter, setActiveFilter] = useState<WorkFilter>("All");
   const [spotlightId, setSpotlightId] = useState<string>(PROJECTS[0].id);
   const [drawerProject, setDrawerProject] = useState<Project | null>(null);
@@ -237,48 +229,6 @@ export default function Projects() {
     else start();
   }, [drawerProject, stop, start]);
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
-
-      gsap.from(".work-reveal", {
-        y: 14,
-        duration: 0.65,
-        stagger: 0.06,
-        ease: "expo.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: spotlightRef.current,
-          start: "top 85%",
-          once: true,
-        },
-      });
-    },
-    { scope: spotlightRef }
-  );
-
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) return;
-
-      gsap.from(".index-card-reveal", {
-        y: 12,
-        duration: 0.55,
-        stagger: 0.035,
-        ease: "expo.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: indexRef.current,
-          start: "top 85%",
-          once: true,
-        },
-      });
-    },
-    { scope: indexRef }
-  );
-
   return (
     <>
       {/* ================================================================
@@ -286,8 +236,7 @@ export default function Projects() {
          ================================================================ */}
       <section
         id="projects"
-        ref={spotlightRef}
-        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg)] border-b border-dashed border-[var(--line-strong)]/60"
+        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-transparent border-b border-dashed border-[var(--line-strong)]/60"
       >
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8 lg:space-y-10">
           {/* Top Stage: Heading + Filter Tabs vs Free-Floating Hairline Core */}
@@ -501,10 +450,10 @@ export default function Projects() {
          ================================================================ */}
       <section
         id="systems-index"
-        ref={indexRef}
-        className="relative min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
+        className="relative overflow-x-clip min-h-dvh flex flex-col justify-center py-16 sm:py-20 lg:py-24 lg:pl-[76px] bg-[oklch(0.225_0.006_60_/_0.92)] border-b border-dashed border-[var(--line-strong)]/60"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8">
+        <FilmGrainOverlay />
+        <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10 space-y-8">
           {/* Compact Header Row */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-dashed border-[var(--line-strong)]/60 pb-5">
             <div className="space-y-1.5">
@@ -545,8 +494,8 @@ export default function Projects() {
                   onClick={() => setDrawerProject(project)}
                   className={`index-card-reveal group relative hover:z-20 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 cursor-pointer hover:-translate-y-2 hover:shadow-[0_22px_42px_-12px_rgba(0,0,0,0.78),0_0_0_1px_var(--accent)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:hover:translate-y-0 ${
                     isSpotlight
-                      ? "bg-[var(--bg)]"
-                      : "bg-[var(--bg-raised)] hover:bg-[var(--bg)]"
+                      ? "bg-[var(--bg)]/90"
+                      : "bg-[var(--bg-raised)]/85 hover:bg-[var(--bg)]/92"
                   }`}
                 >
                   <CornerTicks />

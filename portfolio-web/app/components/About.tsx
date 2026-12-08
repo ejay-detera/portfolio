@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { KineticText, KineticArrow } from "./KineticPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { useResumeViewer } from "./ResumeDrawer";
+import FilmGrainOverlay from "./FilmGrainOverlay";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -67,9 +68,10 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="min-h-dvh flex flex-col justify-center py-10 sm:py-12 lg:py-8 lg:pl-[76px] bg-[var(--bg-raised)] border-b border-dashed border-[var(--line-strong)]/60"
+      className="relative overflow-x-clip min-h-dvh flex flex-col justify-center py-10 sm:py-12 lg:py-8 lg:pl-[76px] bg-[oklch(0.225_0.006_60_/_0.92)] border-b border-dashed border-[var(--line-strong)]/60"
     >
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
+      <FilmGrainOverlay />
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         {/* Top Row: Portrait matching text column height & flush on horizontal line (Left) + Narrative (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
           {/* Left Column: Portrait scaled ~88% of adjacent text column height and seated flush on the dashed divider */}
