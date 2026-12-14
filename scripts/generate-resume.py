@@ -123,13 +123,6 @@ def build_pdf(output_path: Path) -> None:
         textColor=INK,
         spaceAfter=1.2,
     )
-    ref_style = ParagraphStyle(
-        "Ref",
-        fontName="Times-Roman",
-        fontSize=8.4,
-        leading=10.5,
-        textColor=INK,
-    )
 
     def section_header(title: str):
         return [
@@ -202,12 +195,12 @@ def build_pdf(output_path: Path) -> None:
         ),
         (
             "Web Development Cadet",
-            "Nov 2024 – Oct 2026",
+            "Nov 2024 – Nov 2026",
             "Google Developers Group · Full-time",
             "Quezon City, NCR · Remote",
             [
                 "Participated in community Study Jams and built reusable Next.js and Tailwind CSS UI components.",
-                "Refined modern web and software engineering practices through chapter resources and client-side debugging.",
+                "Refined modern web and software engineering practices through chapter resources, peer code reviews, and client-side debugging.",
             ],
         ),
         (
@@ -314,34 +307,6 @@ def build_pdf(output_path: Path) -> None:
     ]
     for c in certs:
         story.append(Paragraph(f"• {c}", item_style))
-
-    # References (2-column compact row)
-    story.extend(section_header("References"))
-    ref_left = Paragraph(
-        '<b>Carlos Jerico Dela Torre</b><br/>'
-        'Chief Technology Officer, Google Developers Group<br/>'
-        '<a href="mailto:carlosjericodelatorre@gmail.com" color="#B84A0A">carlosjericodelatorre@gmail.com</a>',
-        ref_style,
-    )
-    ref_right = Paragraph(
-        '<b>Vanessa Reuteras</b><br/>'
-        'President, Commonwealth Information Society (Direct Supervisor)<br/>'
-        '<a href="mailto:reuterasvanessa@gmail.com" color="#B84A0A">reuterasvanessa@gmail.com</a>',
-        ref_style,
-    )
-    ref_tbl = Table([[ref_left, ref_right]], colWidths=[usable_w * 0.5, usable_w * 0.5])
-    ref_tbl.setStyle(
-        TableStyle(
-            [
-                ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ("TOPPADDING", (0, 0), (-1, -1), 1),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ]
-        )
-    )
-    story.append(ref_tbl)
 
     doc.build(story)
     print(f"Generated: {output_path}")

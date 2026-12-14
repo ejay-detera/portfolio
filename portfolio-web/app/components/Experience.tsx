@@ -50,7 +50,7 @@ const MILESTONES: Milestone[] = [
     role: "Web Development Cadet",
     organization: "Google Developers Group",
     employmentType: "Full-time",
-    period: "Nov 2024 – Oct 2026",
+    period: "Nov 2024 – Nov 2026",
     location: "Quezon City, National Capital Region, Philippines · Remote",
     current: false,
     description: [
