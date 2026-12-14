@@ -151,6 +151,17 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                       </p>
                     </div>
 
+                    <div className="space-y-1.5">
+                      <div className="text-eyebrow text-[var(--accent)]">Summary</div>
+                      <p className="leading-relaxed">
+                        Software engineer and BSIT student with 3+ years of experience building web,
+                        mobile, and AI-powered systems on normalized relational databases. Shipped 8
+                        systems across national and ASEAN hackathons, academic projects, and client
+                        commissions; currently co-leading software development at GDG on Campus PUP.
+                        Open to full-stack engineering roles, internships, and technical contracts.
+                      </p>
+                    </div>
+
                     <div className="space-y-3">
                       <div className="text-eyebrow text-[var(--accent)]">Experience</div>
                       <ul className="space-y-2.5 border-l border-dashed border-[var(--line-strong)] pl-4">
@@ -164,7 +175,7 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                         </li>
                         <li>
                           <strong className="text-[var(--text)]">Web Development Cadet</strong> — Google Developers Group{" "}
-                          <span className="text-[var(--text-muted)] tabular-nums">(Nov 2024 – Oct 2026)</span>
+                          <span className="text-[var(--text-muted)] tabular-nums">(Nov 2024 – Nov 2026)</span>
                         </li>
                         <li>
                           <strong className="text-[var(--text)]">Associate Esports Director for MLBB</strong> — Siklaw Esports{" "}
@@ -185,13 +196,27 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-eyebrow text-[var(--accent)]">Selected Systems</div>
+                      <div className="text-eyebrow text-[var(--accent)]">Selected Shipped Systems</div>
                       <p>Floodguard · ReliefChain · Memolink · LoreForge · AiGO · MareKwenta POS · Cyperus · TrustMart</p>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-eyebrow text-[var(--accent)]">References</div>
-                      <p>Carlos Jerico Dela Torre (CTO, Google Developers Group) · Vanessa Reuteras (President, Commonwealth Information Society)</p>
+                      <div className="text-eyebrow text-[var(--accent)]">Technical Skills</div>
+                      <p>
+                        TypeScript · JavaScript · PHP · Python · C# · Dart · SQL · Next.js · React ·
+                        React Native · Flutter · Tailwind CSS · Laravel · Node.js · PostgreSQL ·
+                        MySQL · MSSQL · Supabase · SQLite · Database Normalization (ERD) · Gemini API
+                        · Prompt Engineering · Stellar SDK · Docker · Nginx · Mabl QA
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="text-eyebrow text-[var(--accent)]">Certifications &amp; Hackathons</div>
+                      <p>
+                        AI Ready ASEAN Youth Challenge (2026) · ASEAN AI Hackathon 2026 Workshop 1 ·
+                        P2A ASEAN Virtual Hackathon (2025 – 2026) · ICIP Cybersecurity (2025) ·
+                        Mabl QA (2025) · Cisco Intro to Cybersecurity (2024)
+                      </p>
                     </div>
                   </div>
                 )}
