@@ -28,7 +28,7 @@ export interface Project {
   liveLink?: string;
 }
 
-const PROJECTS: Project[] = [
+export const PROJECTS: Project[] = [
   {
     id: "floodguard",
     index: "01",

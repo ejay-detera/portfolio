@@ -16,7 +16,7 @@ interface Milestone {
   skills: string[];
 }
 
-const MILESTONES: Milestone[] = [
+export const MILESTONES: Milestone[] = [
   {
     id: "gdg-colead",
     role: "Software Development Co-Lead",
