@@ -19,7 +19,7 @@ export interface Certificate {
   description: string;
 }
 
-const CERTIFICATES: Certificate[] = [
+export const CERTIFICATES: Certificate[] = [
   {
     id: "ai-ready",
     index: "01",

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Projects from "./components/Projects";
@@ -39,6 +40,19 @@ export default function Home() {
         </div>
 
         <Navbar />
+
+
+        <Link
+
+          href="/3d"
+
+          className="fixed bottom-4 right-4 z-40 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[var(--bg)]"
+
+        >
+
+          Enter 3D
+
+        </Link>
 
         <main className="relative z-10 flex-grow">
           <Hero />

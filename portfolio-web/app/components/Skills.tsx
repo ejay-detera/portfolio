@@ -3,7 +3,7 @@
 import { Stack } from "@lucasmarkes/hairline/react";
 import { CornerTicks } from "./KineticPrimitives";
 
-const SKILL_GROUPS = [
+export const SKILL_GROUPS = [
   {
     index: "01",
     title: "Frontend Web",
