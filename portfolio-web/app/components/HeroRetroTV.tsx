@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Tv } from "lucide-react";
 
 type ChannelMode = "ch1" | "ch2" | "ch3" | "off";
@@ -264,6 +265,7 @@ export default function HeroRetroTV() {
     }
 
     const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
     let tvGroup: THREE.Object3D | null = null;
     let disposed = false;
 
