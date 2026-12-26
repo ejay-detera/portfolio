@@ -8,6 +8,7 @@ import { Caveat } from "next/font/google";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PROJECTS } from "../components/Projects";
 import { MILESTONES } from "../components/Experience";
@@ -442,6 +443,7 @@ export default function DeskScene() {
 
     // Models. `size` is the largest dimension in scene units; `pos` is the bottom center.
     const loader = new GLTFLoader(manager);
+    loader.setMeshoptDecoder(MeshoptDecoder);
     let disposed = false;
     let cube: THREE.Object3D | null = null;
     const cubies: THREE.Object3D[] = [];
