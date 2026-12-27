@@ -155,7 +155,7 @@ export default function ProjectDrawer({
                       alt={project.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 700px"
-                      className="object-cover object-top"
+                      className={project.imageContain ? "object-contain" : "object-cover object-top"}
                     />
                   </motion.div>
 
@@ -219,7 +219,18 @@ export default function ProjectDrawer({
                 <span>← → Step · ESC Close</span>
               </span>
 
-              <div className="flex items-center gap-3 ml-auto">
+              <div className="flex flex-wrap items-center gap-3 ml-auto">
+                {project.liveLink && (
+                  <a
+                    href={project.liveLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 px-4 py-2.5 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                  >
+                    <KineticText>Live Site</KineticText>
+                    <KineticArrow />
+                  </a>
+                )}
                 {project.githubMobileLink && (
                   <a
                     href={project.githubMobileLink}
@@ -231,15 +242,17 @@ export default function ProjectDrawer({
                     <KineticArrow />
                   </a>
                 )}
-                <a
-                  href={project.githubLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
-                >
-                  <KineticText>View Repository</KineticText>
-                  <KineticArrow />
-                </a>
+                {project.githubLink && (
+                  <a
+                    href={project.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                  >
+                    <KineticText>View Repository</KineticText>
+                    <KineticArrow />
+                  </a>
+                )}
               </div>
             </div>
           </motion.aside>

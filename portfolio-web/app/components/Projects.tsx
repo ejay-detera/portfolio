@@ -15,23 +15,86 @@ export interface Project {
   id: string;
   index: string;
   title: string;
-  category: "Hackathon Systems" | "School Works" | "Commissions";
-  filterCategory: "Hackathon" | "School" | "Commissions";
+  category: "Hackathon Systems" | "School Works" | "Commissions" | "Personal Projects";
+  filterCategory: "Hackathon" | "School" | "Commissions" | "Personal";
   subtitle: string;
   description: string;
   longDescription: string;
   highlights: string[];
   tech: string[];
   image: string;
-  githubLink: string;
+  imageContain?: boolean;
+  githubLink?: string;
   githubMobileLink?: string;
   liveLink?: string;
 }
 
 export const PROJECTS: Project[] = [
   {
-    id: "floodguard",
+    id: "cms",
     index: "01",
+    title: "CMS",
+    category: "School Works",
+    filterCategory: "School",
+    subtitle: "Enterprise Contract Management System",
+    description:
+      "Microservice contract platform with AI analytics, playbook risk checks, and vendor suggestions. Led a 4-person capstone team.",
+    longDescription:
+      "Enterprise capstone contract management system built as a monorepo with separate contract and vendor microservices. Developed by a 4-person team (lead full-stack developer, one full-stack developer, and two on PM, QA, and documentation). Built the core emerging tech features—diagnostic and predictive AI analytics, playbook-based contract risk assessment, and AI vendor suggestions—while handling repo and monorepo setup, task assignment, PR reviews, debugging, industry integrations, CI/CD, Azure deployment, and technical support.",
+    highlights: [
+      "Diagnostic and predictive AI analytics, playbook clause risk assessment, and AI vendor suggestions",
+      "4-person team, lead full-stack developer: monorepo setup, task delegation, PR reviews, and integrations",
+      "Microservice architecture with Docker, GitHub Actions CI/CD, and Azure cloud deployment",
+    ],
+    tech: ["Laravel", "Vue", "MySQL", "pgvector", "MongoDB", "Gemini", "Docker", "Azure", "GitHub Actions"],
+    image: "/cms.png",
+  },
+  {
+    id: "talaan",
+    index: "02",
+    title: "Talaan",
+    category: "Personal Projects",
+    filterCategory: "Personal",
+    subtitle: "Photo-to-Ledger App for Sari-Sari Stores",
+    description:
+      "Solo build started at a Meta hackathon. Scans ledger photos into records with inventory, creditor SMS/email, restock list, and encrypted backups.",
+    longDescription:
+      "Solo personal project originally built for a Meta hackathon with Meta Muse Glimmer, later migrated to Gemini after the hackathon. Turns photos of handwritten store ledgers into structured records, paired with inventory management, printable restock/grocery checklists, profit-and-loss analytics, and SMS/email reminders for creditors. Later extended for coursework with automated encrypted backups, disaster recovery, and stronger authentication.",
+    highlights: [
+      "Photo-to-ledger extraction originally on Meta Muse Glimmer, migrated to Gemini with fallback",
+      "Inventory tracking, printable restock checklists, creditor SMS/email reminders, and profit/loss analytics",
+      "Hardened authentication, automated encrypted backups, and Brevo transactional email on Supabase",
+    ],
+    tech: ["Next.js", "Supabase", "Gemini", "Brevo", "Supabase Auth", "Supabase Storage"],
+    image: "/talaan.png",
+    imageContain: true,
+    githubLink: "https://github.com/ejay-detera/talaan",
+    liveLink: "https://talaan-omega.vercel.app",
+  },
+  {
+    id: "i-ligpit",
+    index: "03",
+    title: "I-Ligpit",
+    category: "Personal Projects",
+    filterCategory: "Personal",
+    subtitle: "Offline Windows File Organizer with 3D Mascot",
+    description:
+      "Solo offline desktop app that sorts Downloads and Screenshots into subject folders using PDF text, Windows OCR, duplicate checks, and undo.",
+    longDescription:
+      "Solo Windows desktop app that automatically organizes messy Downloads and Screenshots folders for students and young professionals. Reads filenames, PDF text, and screenshot text to route matching files into subject folders while setting aside uncertain items and SHA-256 duplicates for review. Everything runs locally with no accounts or cloud uploads, moves can be undone, and a Three.js 3D mascot named Iggy lets you drag in files to sort.",
+    highlights: [
+      "On-device sorting via filenames, lopdf PDF text extraction, and Windows built-in OCR",
+      "SHA-256 duplicate detection, review queue for uncertain files, and reversible moves with undo",
+      "Interactive Three.js 3D mascot (Iggy) with drag-and-drop sorting on Tauri v2 and Rust",
+    ],
+    tech: ["Tauri v2", "Rust", "React 19", "TypeScript", "Vite", "Three.js"],
+    image: "/i-ligpit.png",
+    imageContain: true,
+    githubLink: "https://github.com/ejay-detera/I-Ligpit",
+  },
+  {
+    id: "floodguard",
+    index: "04",
     title: "Floodguard",
     category: "Hackathon Systems",
     filterCategory: "Hackathon",
@@ -51,7 +114,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "reliefchain",
-    index: "02",
+    index: "05",
     title: "ReliefChain",
     category: "Hackathon Systems",
     filterCategory: "Hackathon",
@@ -72,7 +135,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "memolink",
-    index: "03",
+    index: "06",
     title: "Memolink",
     category: "Hackathon Systems",
     filterCategory: "Hackathon",
@@ -92,7 +155,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "loreforge",
-    index: "04",
+    index: "07",
     title: "LoreForge",
     category: "School Works",
     filterCategory: "School",
@@ -112,7 +175,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "aigo",
-    index: "05",
+    index: "08",
     title: "AiGO",
     category: "School Works",
     filterCategory: "School",
@@ -132,7 +195,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "marekwenta",
-    index: "06",
+    index: "09",
     title: "MareKwenta POS",
     category: "School Works",
     filterCategory: "School",
@@ -152,7 +215,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "cyperus",
-    index: "07",
+    index: "10",
     title: "Cyperus",
     category: "Commissions",
     filterCategory: "Commissions",
@@ -172,7 +235,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "trustmart",
-    index: "08",
+    index: "11",
     title: "TrustMart",
     category: "Commissions",
     filterCategory: "Commissions",
@@ -192,7 +255,13 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-const FILTERS: WorkFilter[] = ["All", "Hackathon", "School", "Commissions"];
+const FILTERS: WorkFilter[] = ["All", "Hackathon", "School", "Commissions", "Personal"];
+
+const FILLER_LG_SPAN: Record<number, string> = {
+  1: "lg:col-span-1",
+  2: "lg:col-span-2",
+  3: "lg:col-span-3",
+};
 
 export default function Projects() {
   const [activeFilter, setActiveFilter] = useState<WorkFilter>("All");
@@ -204,6 +273,8 @@ export default function Projects() {
     activeFilter === "All"
       ? PROJECTS
       : PROJECTS.filter((p) => p.filterCategory === activeFilter);
+  const fillerLg = (4 - (filteredProjects.length % 4)) % 4;
+  const fillerSm = filteredProjects.length % 2;
 
   const spotlightIndex = Math.max(
     0,
@@ -248,8 +319,9 @@ export default function Projects() {
                   Built for real users and real load
                 </h2>
                 <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-[54ch] leading-relaxed">
-                  Eight shipped web, mobile, AI, and relational database builds across national
-                  hackathons, academic engineering, and client commissions.
+                  Eleven shipped web, desktop, mobile, AI, and relational database builds across
+                  national hackathons, academic engineering, personal builds, and client
+                  commissions.
                 </p>
               </div>
 
@@ -322,7 +394,9 @@ export default function Projects() {
                           alt={spotlight.title}
                           fill
                           sizes="(max-width: 1024px) 100vw, 520px"
-                          className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+                          className={`${
+                            spotlight.imageContain ? "object-contain" : "object-cover object-top"
+                          } transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]`}
                         />
                       </motion.div>
                     </AnimatePresence>
@@ -408,15 +482,29 @@ export default function Projects() {
                       </dl>
 
                       <div className="flex flex-wrap items-center gap-4 pt-1">
-                        <a
-                          href={spotlight.githubLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
-                        >
-                          <KineticText>View Repository</KineticText>
-                          <KineticArrow />
-                        </a>
+                        {spotlight.githubLink && (
+                          <a
+                            href={spotlight.githubLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                          >
+                            <KineticText>View Repository</KineticText>
+                            <KineticArrow />
+                          </a>
+                        )}
+
+                        {spotlight.liveLink && (
+                          <a
+                            href={spotlight.liveLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group inline-flex items-center gap-2 px-4 py-2.5 border border-dashed border-[var(--line-strong)] hover:border-[var(--accent)] text-[var(--text)] hover:text-[var(--accent)] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                          >
+                            <KineticText>Live Site</KineticText>
+                            <KineticArrow />
+                          </a>
+                        )}
 
                         <button
                           type="button"
@@ -432,7 +520,7 @@ export default function Projects() {
                           onClick={() => scrollTo("#systems-index")}
                           className="group inline-flex items-center gap-1.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] hover:text-[var(--highlight)] transition-colors cursor-pointer"
                         >
-                          <KineticText>All 08 Systems</KineticText>
+                          <KineticText>{`All ${String(PROJECTS.length).padStart(2, "0")} Systems`}</KineticText>
                           <KineticArrow glyph="↓" />
                         </button>
                       </div>
@@ -446,7 +534,7 @@ export default function Projects() {
       </section>
 
       {/* ================================================================
-          SECTION 03: DEDICATED SYSTEMS INDEX — ALL 08 BUILDS
+          SECTION 03: DEDICATED SYSTEMS INDEX — ALL 11 BUILDS
          ================================================================ */}
       <section
         id="systems-index"
@@ -484,7 +572,7 @@ export default function Projects() {
             </div>
           </div>
 
-          {/* 4x2 Compact Dashed Grid (All 8 visible simultaneously inside 100dvh) */}
+          {/* 4-column Compact Dashed Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-dashed border-[var(--line)] gap-[1px] bg-[var(--line)]/45">
             {filteredProjects.map((project) => {
               const isSpotlight = spotlight?.id === project.id;
@@ -522,7 +610,9 @@ export default function Projects() {
                         alt={project.title}
                         fill
                         sizes="(max-width: 1024px) 50vw, 280px"
-                        className="object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
+                        className={`${
+                          project.imageContain ? "object-contain" : "object-cover object-top"
+                        } transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
                       />
                     </div>
 
@@ -548,6 +638,33 @@ export default function Projects() {
                 </article>
               );
             })}
+            {fillerLg > 0 && (
+              <a
+                href="https://github.com/ejay-detera"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group relative p-4 sm:p-5 ${
+                  fillerSm > 0 ? "hidden sm:flex" : "hidden lg:flex"
+                } ${FILLER_LG_SPAN[fillerLg]} flex-col justify-between gap-3 bg-[var(--bg-sunken)]/80 hover:bg-[var(--bg)]/92 transition-colors`}
+              >
+                <CornerTicks />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">
+                  Archive
+                </span>
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
+                    More on GitHub
+                  </h3>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Experiments, coursework, and works in progress.
+                  </p>
+                </div>
+                <span className="pt-2 border-t border-dashed border-[var(--line)] inline-flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
+                  <KineticText>Browse repos</KineticText>
+                  <KineticArrow />
+                </span>
+              </a>
+            )}
           </div>
         </div>
       </section>

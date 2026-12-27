@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Hub, Relay, Exploded, Rebuild } from "@lucasmarkes/hairline/react";
+import { Hub, Relay, Exploded, Rebuild, Settle } from "@lucasmarkes/hairline/react";
 import { ease } from "../lib/motion";
 
-export type WorkFilter = "All" | "Hackathon" | "School" | "Commissions";
+export type WorkFilter = "All" | "Hackathon" | "School" | "Commissions" | "Personal";
 
 export default function WorkArchitectureFigure({
   activeFilter,
@@ -26,7 +26,7 @@ export default function WorkArchitectureFigure({
               play
               intensity={0.68}
               theme="dark"
-              label="Interactive isometric system hub connecting eight shipped projects"
+              label="Interactive isometric system hub connecting eleven shipped projects"
             />
           )}
           {activeFilter === "Hackathon" && (
@@ -51,6 +51,14 @@ export default function WorkArchitectureFigure({
               intensity={0.68}
               theme="dark"
               label="Interactive package dependency graph for client commissions"
+            />
+          )}
+          {activeFilter === "Personal" && (
+            <Settle
+              play
+              intensity={0.68}
+              theme="dark"
+              label="Interactive settling tile diagram for personal solo builds"
             />
           )}
         </motion.div>

@@ -83,12 +83,12 @@ export function drawProject(ctx: CanvasRenderingContext2D, index: number, shot: 
   ctx.textBaseline = "middle";
   const tabW = 1184 / PROJECTS.length;
   ctx.textAlign = "center";
-  ctx.font = mono(30);
+  ctx.font = mono(PROJECTS.length > 9 ? 24 : 30);
   PROJECTS.forEach((_, i) => {
     ctx.fillStyle = i === index ? "#f97316" : "#2c2621";
     ctx.fillRect(48 + i * tabW + 4, 40, tabW - 8, 64);
     ctx.fillStyle = i === index ? "#171411" : "#f5f2eb";
-    ctx.fillText(`CH ${i + 1}`, 48 + i * tabW + tabW / 2, 74);
+    ctx.fillText(`CH ${i + 1}`, 48 + i * tabW + tabW / 2, 74, tabW - 14);
   });
   ctx.textAlign = "left";
   ctx.fillStyle = "#fbd33b";
@@ -97,18 +97,27 @@ export function drawProject(ctx: CanvasRenderingContext2D, index: number, shot: 
   drawRetro(ctx, shot, 48, 220, 1184, 580);
   ctx.textAlign = "center";
   ctx.font = mono(36);
-  (["◀ PREV", "    VIEW CODE", "NEXT ▶"] as const).forEach((label, i) => {
-    ctx.fillStyle = i === 1 ? "#f97316" : "#2c2621";
-    ctx.fillRect(48 + i * 400, 828, 384, 86);
-    ctx.fillStyle = i === 1 ? "#171411" : "#f5f2eb";
-    ctx.fillText(label, 48 + i * 400 + 192, 873);
-  });
-  ctx.save();
-  ctx.translate(500, 848);
-  ctx.scale(2, 2);
-  ctx.fillStyle = "#171411";
-  ctx.fill(new Path2D(GITHUB_PATH));
-  ctx.restore();
+  if (p.githubLink) {
+    (["◀ PREV", "    VIEW CODE", "NEXT ▶"] as const).forEach((label, i) => {
+      ctx.fillStyle = i === 1 ? "#f97316" : "#2c2621";
+      ctx.fillRect(48 + i * 400, 828, 384, 86);
+      ctx.fillStyle = i === 1 ? "#171411" : "#f5f2eb";
+      ctx.fillText(label, 48 + i * 400 + 192, 873);
+    });
+    ctx.save();
+    ctx.translate(500, 848);
+    ctx.scale(2, 2);
+    ctx.fillStyle = "#171411";
+    ctx.fill(new Path2D(GITHUB_PATH));
+    ctx.restore();
+  } else {
+    (["◀ PREV", "NEXT ▶"] as const).forEach((label, i) => {
+      ctx.fillStyle = "#2c2621";
+      ctx.fillRect(48 + i * 608, 828, 576, 86);
+      ctx.fillStyle = "#f5f2eb";
+      ctx.fillText(label, 48 + i * 608 + 288, 873);
+    });
+  }
 }
 
 // Off-white (or coloured) paper: grain, ruled lines and a torn bottom edge.
