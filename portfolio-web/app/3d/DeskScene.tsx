@@ -699,9 +699,15 @@ export default function DeskScene() {
         const count = PROJECTS.length;
         if (y >= 40 && y <= 104 && x >= 48 && x < 1232) return () => setChannel(Math.floor((x - 48) / (1184 / count)));
         if (y < 828 || y > 914) return null;
+        const link = PROJECTS[channelRef.current].githubLink;
+        if (!link) {
+          return x < TV_W / 2
+            ? () => setChannel((c) => (c + count - 1) % count)
+            : () => setChannel((c) => (c + 1) % count);
+        }
         if (x < 432) return () => setChannel((c) => (c + count - 1) % count);
         if (x > 848) return () => setChannel((c) => (c + 1) % count);
-        return () => open(PROJECTS[channelRef.current].githubLink);
+        return () => open(link);
       }
       if (activeRef.current === "contact") {
         const uv = at(phoneScreen);
@@ -991,9 +997,14 @@ export default function DeskScene() {
         <div className="absolute inset-x-3 bottom-16 max-h-[30vh] overflow-y-auto rounded-xl bg-[var(--bg-raised)] p-3 text-sm sm:hidden">
           <strong>{project.title}</strong>
           <p>{project.description}</p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={pill} onClick={() => step(-1)}>◀ Prev</button>
-            <a className={pill} href={project.githubLink} target="_blank" rel="noreferrer">View code ↗</a>
+            {project.githubLink && (
+              <a className={pill} href={project.githubLink} target="_blank" rel="noreferrer">View code ↗</a>
+            )}
+            {project.liveLink && (
+              <a className={pill} href={project.liveLink} target="_blank" rel="noreferrer">Live ↗</a>
+            )}
             <button type="button" className={pill} onClick={() => step(1)}>Next ▶</button>
           </div>
         </div>
