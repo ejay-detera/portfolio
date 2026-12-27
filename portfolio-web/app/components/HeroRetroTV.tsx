@@ -420,7 +420,8 @@ export default function HeroRetroTV() {
       }
 
       tickAccumulator += dt;
-      if (tickAccumulator >= 0.13) {
+      const tickInterval = transitionRef.current.active ? 0.13 : 0.5;
+      if (tickAccumulator >= tickInterval) {
         tickAccumulator = 0;
         tickCount += 1;
         redrawDirtyRef.current = true;

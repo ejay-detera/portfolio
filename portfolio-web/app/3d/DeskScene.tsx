@@ -59,7 +59,9 @@ export default function DeskScene() {
   const activeRef = useRef<SectionId | null>(null);
   const channelRef = useRef(0);
   const focusRef = useRef<number | null>(null);
-  const redrawRef = useRef<() => void>(() => {});
+  const redrawTvRef = useRef<() => void>(() => {});
+  const redrawNoteRef = useRef<() => void>(() => {});
+  const shadowDirtyRef = useRef(true);
   // The free camera on the desk. The scene fills these in.
   const dollyRef = useRef<(factor: number) => void>(() => {});
   const resetRef = useRef<() => void>(() => {});
@@ -83,9 +85,13 @@ export default function DeskScene() {
 
   useEffect(() => {
     activeRef.current = active;
-    channelRef.current = channel;
+    if (channelRef.current !== channel) {
+      channelRef.current = channel;
+      redrawNoteRef.current();
+    }
     focusRef.current = null;
-    redrawRef.current();
+    redrawTvRef.current();
+    shadowDirtyRef.current = true;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActive(null);
       if (e.key === "+" || e.key === "=") zoomBy(1.25);
@@ -117,6 +123,8 @@ export default function DeskScene() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -152,9 +160,9 @@ export default function DeskScene() {
       textures.push(made.texture);
       return made;
     };
-    const image = (src: string) => {
+    const image = (src: string, onReady: () => void) => {
       const img = new window.Image();
-      img.onload = () => redrawRef.current();
+      img.onload = onReady;
       img.src = src;
       return img;
     };
@@ -333,7 +341,10 @@ export default function DeskScene() {
     const wood = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.45 });
     const frames = CERTIFICATES.map((cert, i) => {
       const art = paint(640, 500);
-      const photo = image(cert.image);
+      const photo = image(cert.image, () => {
+        drawCertificate(art.ctx, cert, photo, hand.style.fontFamily);
+        art.texture.needsUpdate = true;
+      });
       const frame = new THREE.Group();
       const face = new THREE.Mesh(
         new THREE.PlaneGeometry(0.42, 0.328),
@@ -385,7 +396,11 @@ export default function DeskScene() {
     let tvScreen: THREE.Mesh | null = null;
     const screenCenter = new THREE.Vector3();
     const screenSize = new THREE.Vector3();
-    const shots = PROJECTS.map((p) => image(p.image));
+    const shots = PROJECTS.map((p, i) =>
+      image(p.image, () => {
+        if (activeRef.current === "projects" && channelRef.current === i) drawTv();
+      })
+    );
     const noteArt = paint(640, 760);
     const note = paper(0.24, 0.285, noteArt.texture, 0.03);
     note.rotation.z = -0.13;
@@ -413,33 +428,69 @@ export default function DeskScene() {
     hold(phone, "contact", () => ({ w: PHONE_W * 1.15, h: PHONE_H * 1.12, x: 0, y: 0, scale: 1, lift: 0 }), {
       turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)),
     });
-    const photo = image("/ejay-hoodie-cropped.png");
-    const portrait = image("/ejay-hoodie-portrait.png");
+    const photo = image("/ejay-hoodie-cropped.png", () => drawId());
+    const portrait = image("/ejay-hoodie-portrait.png", () => drawBio());
 
-    redrawRef.current = () => {
-      const font = hand.style.fontFamily;
-      drawNote(noteArt.ctx, channelRef.current, font);
-      sheets.forEach((sheet, i) => drawSheet(sheet.ctx, i, font));
-      drawNotepad(notepadArt.ctx, portrait, font);
+    const drawTv = () => {
+      if (activeRef.current === "projects") drawProject(tv.ctx, channelRef.current, shots[channelRef.current]);
+      else drawIdle(tv.ctx);
+      tv.texture.needsUpdate = true;
+    };
+    const drawStickyNote = () => {
+      drawNote(noteArt.ctx, channelRef.current, hand.style.fontFamily);
+      noteArt.texture.needsUpdate = true;
+    };
+    const drawBio = () => {
+      drawNotepad(notepadArt.ctx, portrait, hand.style.fontFamily);
+      notepadArt.texture.needsUpdate = true;
+    };
+    const drawId = () => {
       drawIdCard(idArt.ctx, photo);
-      drawPhone(phoneArt.ctx);
-      drawSkills(toolsArt.ctx, font);
-      frames.forEach((f) => drawCertificate(f.art.ctx, f.cert, f.photo, font));
+      idArt.texture.needsUpdate = true;
+    };
+    const drawLabel = () => {
       label.ctx.fillStyle = "#f1ead9";
       label.ctx.fillRect(0, 0, 500, 200);
       label.ctx.fillStyle = "#231a12";
-      label.ctx.font = `700 100px ${font}`;
+      label.ctx.font = `700 100px ${hand.style.fontFamily}`;
       label.ctx.textAlign = "center";
       label.ctx.textBaseline = "middle";
       label.ctx.fillText("experience", 250, 104);
-      if (activeRef.current === "projects") drawProject(tv.ctx, channelRef.current, shots[channelRef.current]);
-      else drawIdle(tv.ctx);
-      textures.forEach((texture) => {
-        if (texture instanceof THREE.CanvasTexture) texture.needsUpdate = true;
-      });
+      label.texture.needsUpdate = true;
     };
-    redrawRef.current();
-    Promise.all([document.fonts.ready, document.fonts.load(`700 40px ${hand.style.fontFamily}`)]).then(() => redrawRef.current());
+    const drawTextTextures = () => {
+      const font = hand.style.fontFamily;
+      drawStickyNote();
+      sheets.forEach((sheet, i) => {
+        drawSheet(sheet.ctx, i, font);
+        sheet.texture.needsUpdate = true;
+      });
+      drawBio();
+      drawSkills(toolsArt.ctx, font);
+      toolsArt.texture.needsUpdate = true;
+      frames.forEach((f) => {
+        drawCertificate(f.art.ctx, f.cert, f.photo, font);
+        f.art.texture.needsUpdate = true;
+      });
+      drawLabel();
+    };
+    const drawAll = () => {
+      drawTextTextures();
+      drawId();
+      drawPhone(phoneArt.ctx);
+      phoneArt.texture.needsUpdate = true;
+      drawTv();
+    };
+    redrawTvRef.current = drawTv;
+    redrawNoteRef.current = drawStickyNote;
+    drawAll();
+    Promise.all([document.fonts.ready, document.fonts.load(`700 40px ${hand.style.fontFamily}`)]).then(() => {
+      if (disposed) return;
+      drawTextTextures();
+      drawPhone(phoneArt.ctx);
+      phoneArt.texture.needsUpdate = true;
+      drawTv();
+    });
 
     // Models. `size` is the largest dimension in scene units; `pos` is the bottom center.
     const loader = new GLTFLoader(manager);
@@ -477,6 +528,7 @@ export default function DeskScene() {
         scene.add(holder);
         holder.updateMatrixWorld(true);
         onReady?.(holder, model);
+        shadowDirtyRef.current = true;
       });
     };
 
@@ -517,8 +569,8 @@ export default function DeskScene() {
         const ray = new THREE.Raycaster();
         // Sample the whole area under the note, so no edge of the TV pokes through it.
         let front = screenCenter.z;
-        for (let dx = -0.14; dx <= 0.14; dx += 0.01) {
-          for (let dy = -0.16; dy <= 0.16; dy += 0.02) {
+        for (let dx = -0.14; dx <= 0.14; dx += 0.07) {
+          for (let dy = -0.16; dy <= 0.16; dy += 0.08) {
             ray.set(new THREE.Vector3(x + dx, y + dy, 5), new THREE.Vector3(0, 0, -1));
             front = Math.max(front, ray.intersectObject(holder, true)[0]?.point.z ?? front);
           }
@@ -811,13 +863,15 @@ export default function DeskScene() {
     const facing = new THREE.Quaternion();
     let last = performance.now();
     let previous: SectionId | null = null;
-    renderer.setAnimationLoop((now: number) => {
+    const renderLoop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      let anyMoving = false;
       const current = activeRef.current;
       if (current !== previous) {
         if (current === "about" && !still) twistsLeft = 4;
         previous = current;
+        shadowDirtyRef.current = true;
       }
 
       controls.enabled = !current;
@@ -862,10 +916,14 @@ export default function DeskScene() {
       camera.setViewOffset(width, height, pan.x, pan.y, width, height);
 
       // Folder cover swings open.
+      const prevHinge = hinge.rotation.x;
       hinge.rotation.x = THREE.MathUtils.lerp(hinge.rotation.x, current === "experience" ? -2.5 : 0, ease);
+      if (Math.abs(hinge.rotation.x - prevHinge) > 1e-4) anyMoving = true;
 
       for (const item of held) {
         const wanted = current === item.section;
+        if (!wanted && item.t === 0) continue;
+        const prevT = item.t;
         item.t = still
           ? wanted ? 1 + item.delay : 0
           : THREE.MathUtils.clamp(item.t + (wanted ? 1 : -1) * dt * 1.6, 0, 1 + item.delay);
@@ -885,6 +943,7 @@ export default function DeskScene() {
         item.obj.scale.setScalar(THREE.MathUtils.lerp(item.obj.scale.x, scale, k < 1 ? 1 : ease));
         item.obj.visible = !item.hideAtHome || raw > 0;
         if (item.obj === cube) item.obj.rotateY(still ? 0.6 * k : k * (now / 1600));
+        if (item.t !== prevT || (item.obj === cube && k > 0)) anyMoving = true;
       }
 
       if (!twist && twistsLeft > 0 && cubies.length) {
@@ -892,6 +951,7 @@ export default function DeskScene() {
         startTwist();
       }
       if (twist) {
+        anyMoving = true;
         twist.angle = Math.min(Math.PI / 2, twist.angle + dt * 5);
         twist.pivot.rotation[twist.axis] = twist.angle;
         if (twist.angle >= Math.PI / 2) {
@@ -902,12 +962,28 @@ export default function DeskScene() {
           twist = null;
         }
       }
+      if (shadowDirtyRef.current || anyMoving) {
+        renderer.shadowMap.needsUpdate = true;
+        shadowDirtyRef.current = anyMoving;
+      }
       renderer.render(scene, camera);
-    });
+    };
+    const startLoop = () => {
+      if (disposed || document.hidden) return;
+      last = performance.now();
+      renderer.setAnimationLoop(renderLoop);
+    };
+    const onVisibility = () => {
+      if (document.hidden) renderer.setAnimationLoop(null);
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    startLoop();
 
     return () => {
       disposed = true;
       renderer.setAnimationLoop(null);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", resize);
       window.removeEventListener("keydown", onWalk);
       window.removeEventListener("keyup", onStop);
@@ -922,7 +998,8 @@ export default function DeskScene() {
         }
       });
       textures.forEach((texture) => texture.dispose());
-      redrawRef.current = () => {};
+      redrawTvRef.current = () => {};
+      redrawNoteRef.current = () => {};
       renderer.dispose();
       renderer.domElement.remove();
     };
