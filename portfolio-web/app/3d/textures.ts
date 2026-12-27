@@ -37,6 +37,9 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
 const mono = (size: number) => `700 ${size}px "Courier New", monospace`;
 const sans = (size: number, weight = 600) => `${weight} ${size}px "Hanken Grotesk", sans-serif`;
 
+// Reused across TV redraws so channel switches do not allocate a fresh canvas.
+let retroCanvas: HTMLCanvasElement | null = null;
+
 // Pixelate, warm up and scanline a screenshot so it looks like it is playing on an old TV.
 function drawRetro(ctx: CanvasRenderingContext2D, shot: HTMLImageElement, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = "#0c0b0a";
@@ -47,13 +50,13 @@ function drawRetro(ctx: CanvasRenderingContext2D, shot: HTMLImageElement, x: num
   const dh = Math.round(shot.naturalHeight * s);
   const dx = x + (w - dw) / 2;
   const dy = y + (h - dh) / 2;
-  const small = document.createElement("canvas");
-  small.width = Math.max(1, Math.round(dw / 2.5));
-  small.height = Math.max(1, Math.round(dh / 2.5));
-  small.getContext("2d")!.drawImage(shot, 0, 0, small.width, small.height);
+  if (!retroCanvas) retroCanvas = document.createElement("canvas");
+  retroCanvas.width = Math.max(1, Math.round(dw / 2.5));
+  retroCanvas.height = Math.max(1, Math.round(dh / 2.5));
+  retroCanvas.getContext("2d")!.drawImage(shot, 0, 0, retroCanvas.width, retroCanvas.height);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(small, dx, dy, dw, dh);
+  ctx.drawImage(retroCanvas, dx, dy, dw, dh);
   ctx.globalCompositeOperation = "multiply";
   ctx.fillStyle = "#ffd9a0";
   ctx.fillRect(dx, dy, dw, dh);
