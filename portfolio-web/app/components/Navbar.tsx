@@ -29,7 +29,7 @@ export const NAV_SECTIONS = [
   { id: "systems-index", code: "04", label: "Systems", summary: "All 11 shipped software builds", icon: LayoutGrid },
   { id: "skills", code: "05", label: "Skills", summary: "Full-stack capability matrix", icon: Cpu },
   { id: "experience", code: "06", label: "Experience", summary: "5 roles & PUP QC BSIT", icon: GitBranch },
-  { id: "credentials", code: "07", label: "Credentials", summary: "7 verified certifications", icon: Award },
+  { id: "credentials", code: "07", label: "Credentials", summary: "6 verified certifications", icon: Award },
   { id: "contact", code: "08", label: "Contact", summary: "Direct email & project inquiry", icon: Mail },
 ] as const;
 

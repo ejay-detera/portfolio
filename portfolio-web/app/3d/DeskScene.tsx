@@ -360,8 +360,11 @@ export default function DeskScene() {
         bar.castShadow = true;
         frame.add(bar);
       }
-      const top = i < 4;
-      frame.position.set(top ? (i - 1.5) * 0.52 : (i - 5) * 0.52, top ? 1.78 : 1.36, -1.28);
+      const topCols = Math.ceil(CERTIFICATES.length / 2);
+      const top = i < topCols;
+      const inWallRow = top ? topCols : CERTIFICATES.length - topCols;
+      const col = top ? i : i - topCols;
+      frame.position.set((col - (inWallRow - 1) / 2) * 0.52, top ? 1.78 : 1.36, -1.28);
       frame.userData.sheet = i;
       scene.add(frame);
       tag(frame, "certificates");
@@ -369,7 +372,7 @@ export default function DeskScene() {
         frame,
         "certificates",
         (aspect, focused) => {
-          const cols = aspect > 1 ? 4 : 2;
+          const cols = aspect > 1 ? Math.min(4, Math.ceil(CERTIFICATES.length / 2)) : 2;
           const rows = Math.ceil(CERTIFICATES.length / cols);
           const row = Math.floor(i / cols);
           const inRow = Math.min(cols, CERTIFICATES.length - row * cols);
