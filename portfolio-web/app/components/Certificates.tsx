@@ -32,8 +32,19 @@ export const CERTIFICATES: Certificate[] = [
       "Certificate of Appreciation for contributing regional AI solutions tackling ASEAN sustainable development challenges.",
   },
   {
-    id: "p2a-hackathon",
+    id: "prompt-engineer",
     index: "02",
+    title: "Prompt Like an Engineer",
+    category: "AI & Prompt Engineering",
+    issuer: "Cisco Networking Academy",
+    year: "Dec 2026",
+    image: "/prompt-like-an-engineer-cert.jpg",
+    description:
+      "Course completion covering LLM orchestration, cloud vs. local model selection, iterative prompting (few-shot, chain of thought, prompt chaining, multi-expert panel), reliable data I/O, and AI output evaluation.",
+  },
+  {
+    id: "p2a-hackathon",
+    index: "03",
     title: "P2A ASEAN Virtual Hackathon",
     category: "International Hackathon",
     issuer: "Passage to ASEAN (P2A)",
@@ -44,7 +55,7 @@ export const CERTIFICATES: Certificate[] = [
   },
   {
     id: "icip-cyber",
-    index: "03",
+    index: "04",
     title: "ICIP Cybersecurity Certification",
     category: "Cybersecurity",
     issuer: "ICIP Information Security Program",
@@ -55,7 +66,7 @@ export const CERTIFICATES: Certificate[] = [
   },
   {
     id: "mabl-testing",
-    index: "04",
+    index: "05",
     title: "Automated Testing & QA Proficiency",
     category: "Software Quality",
     issuer: "Mabl Quality Engineering",
@@ -66,7 +77,7 @@ export const CERTIFICATES: Certificate[] = [
   },
   {
     id: "intro-cyber",
-    index: "05",
+    index: "06",
     title: "Introduction to Cybersecurity",
     category: "Security Foundations",
     issuer: "Cisco Networking Academy",
@@ -74,28 +85,6 @@ export const CERTIFICATES: Certificate[] = [
     image: "/intro-to-cyber-cert.jpg",
     description:
       "Foundational certification in computer network security, encryption principles, and vulnerability scanning.",
-  },
-  {
-    id: "linking-circles",
-    index: "06",
-    title: "Linking Circles: Ideas into Tech Ventures",
-    category: "Entrepreneurship",
-    issuer: "Commonwealth Information Society, PUP QC",
-    year: "2026",
-    image: "/Webinar-Linking-Circles_Feb27_E-Certificate_page-0001.jpg",
-    description:
-      "Technology venturing workshop focusing on business model generation, seed pitching, and technical MVP validation.",
-  },
-  {
-    id: "career-ai",
-    index: "07",
-    title: "Career in the Era of Artificial Intelligence",
-    category: "AI Industry",
-    issuer: "CommITs Technical Assembly, PUP QC",
-    year: "2026",
-    image: "/Webinar-Career-Guidance_Jan10_E-Certificate_page-0001.jpg",
-    description:
-      "Executive seminar exploring enterprise AI disruption, LLM deployment architectures, and developer roles in modern tech.",
   },
 ];
 
