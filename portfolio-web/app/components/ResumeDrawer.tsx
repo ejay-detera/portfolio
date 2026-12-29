@@ -155,10 +155,11 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                       <div className="text-eyebrow text-[var(--accent)]">Summary</div>
                       <p className="leading-relaxed">
                         Software engineer and BSIT student with 3+ years of experience building web,
-                        mobile, and AI-powered systems on normalized relational databases. Shipped 8
-                        systems across national and ASEAN hackathons, academic projects, and client
-                        commissions; currently co-leading software development at GDG on Campus PUP.
-                        Open to full-stack engineering roles, internships, and technical contracts.
+                        desktop, mobile, and AI-powered systems on normalized relational databases.
+                        Shipped 11 systems across national and ASEAN hackathons, academic and
+                        capstone engineering, personal builds, and client commissions; currently
+                        co-leading software development at GDG on Campus PUP. Open to full-stack
+                        engineering roles, internships, and technical contracts.
                       </p>
                     </div>
 
@@ -197,25 +198,31 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
 
                     <div className="space-y-2">
                       <div className="text-eyebrow text-[var(--accent)]">Selected Shipped Systems</div>
-                      <p>Floodguard · ReliefChain · Memolink · LoreForge · AiGO · MareKwenta POS · Cyperus · TrustMart</p>
+                      <p>
+                        CMS · Talaan · I-Ligpit · Floodguard · ReliefChain · Memolink · LoreForge ·
+                        AiGO · MareKwenta POS · Cyperus · TrustMart
+                      </p>
                     </div>
 
                     <div className="space-y-2">
                       <div className="text-eyebrow text-[var(--accent)]">Technical Skills</div>
                       <p>
-                        TypeScript · JavaScript · PHP · Python · C# · Dart · SQL · Next.js · React ·
-                        React Native · Flutter · Tailwind CSS · Laravel · Node.js · PostgreSQL ·
-                        MySQL · MSSQL · Supabase · SQLite · Database Normalization (ERD) · Gemini API
-                        · Prompt Engineering · Stellar SDK · Docker · Nginx · Mabl QA
+                        TypeScript · JavaScript · Rust · PHP · Python · C# · Dart · SQL · Next.js ·
+                        React · Vue · Tauri v2 · React Native · Flutter · Tailwind CSS · Three.js ·
+                        Laravel · Node.js · PostgreSQL · pgvector · MySQL · MSSQL · MongoDB ·
+                        Supabase · SQLite · Database Normalization (ERD) · Gemini API · Prompt
+                        Engineering · Stellar SDK · Brevo · Docker · Azure · GitHub Actions · Nginx ·
+                        Mabl QA
                       </p>
                     </div>
 
                     <div className="space-y-2">
                       <div className="text-eyebrow text-[var(--accent)]">Certifications &amp; Hackathons</div>
                       <p>
-                        AI Ready ASEAN Youth Challenge (2026) · ASEAN AI Hackathon 2026 Workshop 1 ·
-                        P2A ASEAN Virtual Hackathon (2025 – 2026) · ICIP Cybersecurity (2025) ·
-                        Mabl QA (2025) · Cisco Intro to Cybersecurity (2024)
+                        AI Ready ASEAN Youth Challenge (2026) · Prompt Like an Engineer — Cisco
+                        Networking Academy (Dec 2026) · ASEAN AI Hackathon 2026 Workshop 1 · P2A
+                        ASEAN Virtual Hackathon (2025 – 2026) · ICIP Cybersecurity (2025) · Mabl QA
+                        (2025) · Cisco Intro to Cybersecurity (2024)
                       </p>
                     </div>
                   </div>

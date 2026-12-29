@@ -38,12 +38,12 @@ export const PROJECTS: Project[] = [
     filterCategory: "School",
     subtitle: "Enterprise Contract Management System",
     description:
-      "Microservice contract platform with AI analytics, playbook risk checks, and vendor suggestions. Led a 4-person capstone team.",
+      "Microservice contract platform with AI analytics, playbook risk checks, and vendor suggestions. Lead full-stack developer.",
     longDescription:
-      "Enterprise capstone contract management system built as a monorepo with separate contract and vendor microservices. Developed by a 4-person team (lead full-stack developer, one full-stack developer, and two on PM, QA, and documentation). Built the core emerging tech features—diagnostic and predictive AI analytics, playbook-based contract risk assessment, and AI vendor suggestions—while handling repo and monorepo setup, task assignment, PR reviews, debugging, industry integrations, CI/CD, Azure deployment, and technical support.",
+      "Enterprise capstone contract management system built as a monorepo with separate contract and vendor microservices. As lead full-stack developer, built the core emerging tech features—diagnostic and predictive AI analytics, playbook-based contract risk assessment, and AI vendor suggestions—and owned repository and monorepo architecture, task delegation, PR reviews, debugging, industry integrations, CI/CD pipelines, Azure deployment, and technical support.",
     highlights: [
       "Diagnostic and predictive AI analytics, playbook clause risk assessment, and AI vendor suggestions",
-      "4-person team, lead full-stack developer: monorepo setup, task delegation, PR reviews, and integrations",
+      "Lead full-stack developer: monorepo setup, task delegation, PR reviews, debugging, and integrations",
       "Microservice architecture with Docker, GitHub Actions CI/CD, and Azure cloud deployment",
     ],
     tech: ["Laravel", "Vue", "MySQL", "pgvector", "MongoDB", "Gemini", "Docker", "Azure", "GitHub Actions"],
