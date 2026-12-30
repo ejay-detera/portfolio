@@ -21,7 +21,7 @@ export const MILESTONES: Milestone[] = [
     id: "gdg-colead",
     role: "Software Development Co-Lead",
     organization: "Google Developer Groups on Campus PUP",
-    employmentType: "Full-time",
+    employmentType: "Organizational Role",
     period: "Oct 2026 – Present",
     location: "Manila, National Capital Region, Philippines · Hybrid",
     current: true,
@@ -35,7 +35,7 @@ export const MILESTONES: Milestone[] = [
     id: "cit-lead",
     role: "Frontend Developer Lead",
     organization: "Commonwealth Information Technology",
-    employmentType: "Full-time",
+    employmentType: "Organizational Role",
     period: "Aug 2025 – Oct 2026",
     location: "Quezon City, National Capital Region, Philippines · On-site",
     current: false,
@@ -49,7 +49,7 @@ export const MILESTONES: Milestone[] = [
     id: "gdg-cadet",
     role: "Web Development Cadet",
     organization: "Google Developers Group",
-    employmentType: "Full-time",
+    employmentType: "Organizational Role",
     period: "Nov 2024 – Nov 2026",
     location: "Quezon City, National Capital Region, Philippines · Remote",
     current: false,
@@ -63,7 +63,7 @@ export const MILESTONES: Milestone[] = [
     id: "siklaw",
     role: "Associate Esports Director for MLBB",
     organization: "Siklaw Esports",
-    employmentType: "Full-time",
+    employmentType: "Organizational Role",
     period: "Nov 2025 – Jun 2026",
     location: "Quezon City, National Capital Region, Philippines · On-site",
     current: false,
@@ -114,7 +114,7 @@ export default function Experience() {
         {/* Header Split: Title & Narrative + Free-Floating Hairline Branches Figure */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
-            <span className="text-eyebrow text-[var(--accent)]">Experience & Education</span>
+            <span className="text-eyebrow text-[var(--accent)]">Leadership Experience & Education</span>
             <h2 className="text-h2 text-[var(--text)] tracking-tight">
               Where I&apos;ve contributed
             </h2>
@@ -136,7 +136,7 @@ export default function Experience() {
           </div>
         </div>
 
-        {/* 3x2 Dashed Experience & Education Matrix */}
+        {/* 3x2 Dashed Leadership Experience & Education Matrix */}
         <div className="exp-ledger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border border-dashed border-[var(--line-strong)]/65 gap-[1px] bg-[var(--line-strong)]/35">
           {MILESTONES.map((item, idx) => (
             <article
@@ -175,6 +175,11 @@ export default function Experience() {
                   </h3>
                   <p className="text-xs font-semibold text-[var(--text-body)] mt-1">
                     {item.organization}
+                    {item.employmentType && item.employmentType !== "Education" && (
+                      <span className="font-normal text-[var(--text-muted)]">
+                        {" "}· {item.employmentType}
+                      </span>
+                    )}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
                     {item.location}

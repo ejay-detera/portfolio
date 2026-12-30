@@ -399,7 +399,7 @@ export default function Footer() {
               onClick={() => scrollTo("#experience")}
               className="hover:text-[var(--accent)] underline underline-offset-4 cursor-pointer"
             >
-              Experience
+              Leadership Experience
             </button>
           </div>
 
