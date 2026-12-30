@@ -29,7 +29,7 @@ const SECTIONS: { id: SectionId; label: string; object: string }[] = [
   { id: "about", label: "About me", object: "Rubik's cube and ID" },
   { id: "projects", label: "Projects", object: "TV" },
   { id: "skills", label: "Skills", object: "Keyboard" },
-  { id: "experience", label: "Experience", object: "Folder" },
+  { id: "experience", label: "Leadership Experience", object: "Folder" },
   { id: "certificates", label: "Certificates", object: "Frames" },
   { id: "contact", label: "Contact", object: "Phone" },
   { id: "credits", label: "Model credits", object: "" },
@@ -455,10 +455,11 @@ export default function DeskScene() {
       label.ctx.fillStyle = "#f1ead9";
       label.ctx.fillRect(0, 0, 500, 200);
       label.ctx.fillStyle = "#231a12";
-      label.ctx.font = `700 100px ${hand.style.fontFamily}`;
+      label.ctx.font = `700 72px ${hand.style.fontFamily}`;
       label.ctx.textAlign = "center";
       label.ctx.textBaseline = "middle";
-      label.ctx.fillText("experience", 250, 104);
+      label.ctx.fillText("leadership", 250, 74, 440);
+      label.ctx.fillText("experience", 250, 134, 440);
       label.texture.needsUpdate = true;
     };
     const drawTextTextures = () => {

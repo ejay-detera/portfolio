@@ -154,32 +154,65 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                     <div className="space-y-1.5">
                       <div className="text-eyebrow text-[var(--accent)]">Summary</div>
                       <p className="leading-relaxed">
-                        Software engineer and BSIT student with 3+ years of experience building web,
-                        desktop, mobile, and AI-powered systems on normalized relational databases.
-                        Shipped 11 systems across national and ASEAN hackathons, academic and
-                        capstone engineering, personal builds, and client commissions; currently
-                        co-leading software development at GDG on Campus PUP. Open to full-stack
-                        engineering roles, internships, and technical contracts.
+                        BSIT student at PUP with 3+ years of building web, desktop, mobile, and
+                        AI-powered systems through academic, hackathon, personal, and client
+                        projects. Currently co-leading software development at GDG on Campus PUP
+                        with 11 shipped systems. Open to full-stack engineering roles, internships,
+                        and technical contracts.
                       </p>
                     </div>
 
+                    <div className="space-y-2.5">
+                      <div className="text-eyebrow text-[var(--accent)]">Key Projects</div>
+                      <ul className="space-y-2 border-l border-dashed border-[var(--line-strong)] pl-4">
+                        <li>
+                          <strong className="text-[var(--text)]">CMS</strong> — Enterprise capstone
+                          contract platform with microservices, diagnostic/predictive AI analytics,
+                          playbook risk checks, vendor suggestions, monorepo setup, CI/CD, and Azure
+                          deployment.
+                        </li>
+                        <li>
+                          <strong className="text-[var(--text)]">I-Ligpit</strong> — Offline Windows
+                          desktop file organizer actively used by real users to sort Downloads and
+                          Screenshots using PDF text, Windows OCR, SHA-256 duplicate checks, undo,
+                          and a Three.js 3D mascot.
+                        </li>
+                        <li>
+                          <strong className="text-[var(--text)]">Talaan</strong> — Handwritten
+                          ledger photo-to-record app (started at a Meta hackathon on Meta Muse
+                          Glimmer, migrated to Gemini) with inventory, printable restock lists,
+                          creditor SMS/email, P&amp;L analytics, hardened auth, and encrypted backups.
+                        </li>
+                        <li>
+                          <strong className="text-[var(--text)]">Floodguard</strong> — Real-time
+                          flood telemetry dashboards, advisories, and offline SOS beaconing powered
+                          by live PAGASA API streams on Next.js &amp; Supabase.
+                        </li>
+                        <li>
+                          <strong className="text-[var(--text)]">ReliefChain</strong> — Cross-platform
+                          humanitarian aid app (React Native + Next.js on Supabase) enabling
+                          recipient choice via near-zero-fee Stellar SDK disbursements.
+                        </li>
+                      </ul>
+                    </div>
+
                     <div className="space-y-3">
-                      <div className="text-eyebrow text-[var(--accent)]">Experience</div>
+                      <div className="text-eyebrow text-[var(--accent)]">Leadership Experience</div>
                       <ul className="space-y-2.5 border-l border-dashed border-[var(--line-strong)] pl-4">
                         <li>
-                          <strong className="text-[var(--text)]">Software Development Co-Lead</strong> — Google Developer Groups on Campus PUP{" "}
+                          <strong className="text-[var(--text)]">Software Development Co-Lead</strong> — Google Developer Groups on Campus PUP · Organizational Role{" "}
                           <span className="text-[var(--highlight)] tabular-nums">(Oct 2026 – Present)</span>
                         </li>
                         <li>
-                          <strong className="text-[var(--text)]">Frontend Developer Lead</strong> — Commonwealth Information Technology{" "}
+                          <strong className="text-[var(--text)]">Frontend Developer Lead</strong> — Commonwealth Information Technology · Organizational Role{" "}
                           <span className="text-[var(--text-muted)] tabular-nums">(Aug 2025 – Oct 2026)</span>
                         </li>
                         <li>
-                          <strong className="text-[var(--text)]">Web Development Cadet</strong> — Google Developers Group{" "}
+                          <strong className="text-[var(--text)]">Web Development Cadet</strong> — Google Developers Group · Organizational Role{" "}
                           <span className="text-[var(--text-muted)] tabular-nums">(Nov 2024 – Nov 2026)</span>
                         </li>
                         <li>
-                          <strong className="text-[var(--text)]">Associate Esports Director for MLBB</strong> — Siklaw Esports{" "}
+                          <strong className="text-[var(--text)]">Associate Esports Director for MLBB</strong> — Siklaw Esports · Organizational Role{" "}
                           <span className="text-[var(--text-muted)] tabular-nums">(Nov 2025 – Jun 2026)</span>
                         </li>
                         <li>
@@ -193,14 +226,6 @@ export function ResumeProvider({ children }: { children: React.ReactNode }) {
                       <div className="text-eyebrow text-[var(--accent)]">Education</div>
                       <p>
                         <strong className="text-[var(--text)]">Polytechnic University of the Philippines – Quezon City Campus</strong> — BS Information Technology (2023 – 2027)
-                      </p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="text-eyebrow text-[var(--accent)]">Selected Shipped Systems</div>
-                      <p>
-                        CMS · Talaan · I-Ligpit · Floodguard · ReliefChain · Memolink · LoreForge ·
-                        AiGO · MareKwenta POS · Cyperus · TrustMart
                       </p>
                     </div>
 
