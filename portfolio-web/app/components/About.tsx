@@ -22,8 +22,8 @@ const PARTNERS = [
 ];
 
 const METRICS = [
-  { target: 8, suffix: "+", label: "Shipped systems" },
-  { target: 7, suffix: "", label: "Verified credentials" },
+  { target: 11, suffix: "", label: "Shipped systems" },
+  { target: 6, suffix: "", label: "Verified credentials" },
   { target: 5, suffix: "", label: "Leadership & dev roles" },
   { target: 3, suffix: "+", label: "Years building software" },
 ];
@@ -153,7 +153,7 @@ export default function About() {
                 onClick={() => scrollTo("#experience")}
                 className="group inline-flex items-center gap-2 py-2 text-xs font-semibold tracking-[0.14em] uppercase text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                <KineticText>View experience</KineticText>
+                <KineticText>View leadership</KineticText>
                 <KineticArrow glyph="→" />
               </button>
 

@@ -177,7 +177,7 @@ export function drawSheet(ctx: CanvasRenderingContext2D, index: number, hand: st
   drawPaper(ctx, "#f1ead9");
   ctx.fillStyle = "#9a3f0a";
   ctx.font = `700 40px ${hand}`;
-  ctx.fillText(`experience ${index + 1} of ${MILESTONES.length}`, 84, 70);
+  ctx.fillText(`leadership experience ${index + 1} of ${MILESTONES.length}`, 84, 70, 510);
   ctx.fillStyle = "#231a12";
   ctx.font = `700 62px ${hand}`;
   let y = wrap(ctx, m.role, 84, 150, 510, 58);

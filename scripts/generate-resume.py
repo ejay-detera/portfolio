@@ -33,10 +33,10 @@ def build_pdf(output_path: Path) -> None:
     doc = SimpleDocTemplate(
         str(output_path),
         pagesize=letter,
-        leftMargin=0.45 * inch,
-        rightMargin=0.45 * inch,
-        topMargin=0.32 * inch,
-        bottomMargin=0.28 * inch,
+        leftMargin=0.48 * inch,
+        rightMargin=0.48 * inch,
+        topMargin=0.38 * inch,
+        bottomMargin=0.34 * inch,
         title="E-jay P. Detera - Resume",
         author="E-jay P. Detera",
         subject="Full-Stack Software Engineer Resume",
@@ -65,89 +65,80 @@ def build_pdf(output_path: Path) -> None:
     section_style = ParagraphStyle(
         "Section",
         fontName="Times-Bold",
-        fontSize=9.0,
-        leading=10.5,
+        fontSize=9.2,
+        leading=10.8,
         textColor=INK,
-        spaceBefore=4,
-        spaceAfter=1,
+        spaceBefore=5,
+        spaceAfter=1.2,
     )
     row_left = ParagraphStyle(
         "RowLeft",
         fontName="Times-Bold",
-        fontSize=8.6,
-        leading=10.2,
+        fontSize=8.8,
+        leading=10.5,
         alignment=TA_LEFT,
         textColor=INK,
     )
     row_right = ParagraphStyle(
         "RowRight",
         fontName="Times-Roman",
-        fontSize=8.2,
-        leading=10.2,
+        fontSize=8.3,
+        leading=10.5,
         alignment=TA_RIGHT,
         textColor=MUTED,
     )
     sub_left = ParagraphStyle(
         "SubLeft",
         fontName="Times-Italic",
-        fontSize=8.2,
-        leading=9.6,
+        fontSize=8.3,
+        leading=9.9,
         alignment=TA_LEFT,
         textColor=MUTED,
     )
     sub_right = ParagraphStyle(
         "SubRight",
         fontName="Times-Italic",
-        fontSize=8.0,
-        leading=9.6,
+        fontSize=8.1,
+        leading=9.9,
         alignment=TA_RIGHT,
         textColor=MUTED,
     )
     summary_style = ParagraphStyle(
         "Summary",
         fontName="Times-Roman",
-        fontSize=7.9,
-        leading=9.5,
+        fontSize=8.0,
+        leading=10.0,
         textColor=INK,
-        spaceAfter=1,
-    )
-    group_style = ParagraphStyle(
-        "Group",
-        fontName="Times-BoldItalic",
-        fontSize=7.8,
-        leading=9.2,
-        textColor=MUTED,
-        spaceBefore=1,
-        spaceAfter=0.4,
+        spaceAfter=1.2,
     )
     footer_style = ParagraphStyle(
         "Footer",
         fontName="Times-Italic",
-        fontSize=7.6,
-        leading=9.0,
+        fontSize=7.8,
+        leading=9.4,
         alignment=TA_CENTER,
         textColor=MUTED,
-        spaceBefore=4,
+        spaceBefore=5,
     )
     bullet_style = ParagraphStyle(
         "Bullet",
         fontName="Times-Roman",
-        fontSize=7.9,
-        leading=9.5,
+        fontSize=8.2,
+        leading=10.1,
         leftIndent=10,
         firstLineIndent=-7,
         textColor=INK,
-        spaceAfter=0.5,
+        spaceAfter=0.7,
     )
     item_style = ParagraphStyle(
         "Item",
         fontName="Times-Roman",
-        fontSize=7.8,
-        leading=9.4,
+        fontSize=7.9,
+        leading=9.9,
         leftIndent=9,
         firstLineIndent=-7,
         textColor=INK,
-        spaceAfter=0.6,
+        spaceAfter=0.9,
     )
 
     def section_header(title: str):
@@ -200,22 +191,69 @@ def build_pdf(output_path: Path) -> None:
     story.extend(section_header("Summary"))
     story.append(
         Paragraph(
-            "Software engineer and BSIT student with 3+ years of experience building web, desktop, mobile, "
-            "and AI-powered systems on normalized relational databases. Shipped 11 systems across national and "
-            "ASEAN hackathons, academic and capstone engineering, personal builds, and client commissions; "
-            "currently co-leading software development at GDG on Campus PUP. Open to full-stack engineering "
+            "BSIT student at PUP with 3+ years of building web, desktop, mobile, and AI-powered systems "
+            "through academic, hackathon, personal, and client projects. Currently co-leading software "
+            "development at GDG on Campus PUP with 11 shipped systems. Open to full-stack engineering "
             "roles, internships, and technical contracts.",
             summary_style,
         )
     )
 
-    # Experience
-    story.extend(section_header("Experience"))
+    # Key Projects (above Leadership Experience)
+    story.extend(section_header("Key Projects"))
+    projects = [
+        (
+            "CMS",
+            "Laravel, Vue, MySQL, pgvector, MongoDB, Gemini, Docker, Azure, GitHub Actions",
+            [
+                "Enterprise capstone contract management system built as a monorepo with separate contract and vendor microservices.",
+                "As lead full-stack developer, built diagnostic and predictive AI analytics, playbook clause risk checks, and AI vendor suggestions; owned monorepo setup, PR reviews, integrations, CI/CD, and Azure deployment.",
+            ],
+        ),
+        (
+            "I-Ligpit",
+            "Tauri v2, Rust, React 19, TypeScript, Vite, Three.js",
+            [
+                "Offline Windows desktop file organizer actively used by real users to sort messy Downloads and Screenshots into subject folders.",
+                "Reads filenames, PDF text (lopdf), and Windows built-in OCR with SHA-256 duplicate detection, undoable moves, zero cloud uploads, and an interactive 3D mascot (Iggy) for drag-and-drop sorting.",
+            ],
+        ),
+        (
+            "Talaan",
+            "Next.js, Supabase, Gemini, Brevo",
+            [
+                "Handwritten ledger photo-to-record app (started at a Meta hackathon on Meta Muse Glimmer, later migrated to Gemini).",
+                "Includes inventory tracking, printable restock lists, creditor SMS/email reminders, P&amp;L analytics, hardened authentication, and automated encrypted backups.",
+            ],
+        ),
+        (
+            "Floodguard",
+            "Next.js, Supabase, TypeScript, PAGASA API",
+            [
+                "Real-time flood telemetry dashboards, advisories, and offline SOS beaconing for cut-connectivity disaster zones.",
+            ],
+        ),
+        (
+            "ReliefChain",
+            "Next.js, React Native, Supabase, Stellar SDK",
+            [
+                "Cross-platform humanitarian aid platform allowing recipient choice via near-zero-fee Stellar disbursements.",
+            ],
+        ),
+    ]
+    for title, stack, bullets in projects:
+        story.append(Paragraph(f"<b>{title}</b> — <i>{stack}</i>", row_left))
+        for b in bullets:
+            story.append(Paragraph(f"• {b}", bullet_style))
+        story.append(Spacer(1, 1.5))
+
+    # Leadership Experience
+    story.extend(section_header("Leadership Experience"))
     experiences = [
         (
             "Software Development Co-Lead",
             "Oct 2026 – Present",
-            "Google Developer Groups on Campus PUP · Full-time",
+            "Google Developer Groups on Campus PUP · Organizational Role",
             "Manila, NCR · Hybrid",
             [
                 "Co-lead the Software engineering team, mentoring and overseeing web development cadets across chapter initiatives.",
@@ -225,7 +263,7 @@ def build_pdf(output_path: Path) -> None:
         (
             "Frontend Developer Lead",
             "Aug 2025 – Oct 2026",
-            "Commonwealth Information Technology · Full-time",
+            "Commonwealth Information Technology · Organizational Role",
             "Quezon City, NCR · On-site",
             [
                 "Led frontend UI implementation, Figma system design, and engineering coordination for a production system development project.",
@@ -235,7 +273,7 @@ def build_pdf(output_path: Path) -> None:
         (
             "Web Development Cadet",
             "Nov 2024 – Nov 2026",
-            "Google Developers Group · Full-time",
+            "Google Developers Group · Organizational Role",
             "Quezon City, NCR · Remote",
             [
                 "Participated in community Study Jams and built reusable Next.js and Tailwind CSS UI components.",
@@ -245,7 +283,7 @@ def build_pdf(output_path: Path) -> None:
         (
             "Associate Esports Director for MLBB",
             "Nov 2025 – Jun 2026",
-            "Siklaw Esports · Full-time",
+            "Siklaw Esports · Organizational Role",
             "Quezon City, NCR · On-site",
             [
                 "Served as analyst and coach for the MLBB roster; facilitated structured competitive tryouts overseeing 50 players.",
@@ -267,7 +305,7 @@ def build_pdf(output_path: Path) -> None:
         story.append(two_col_line(org, loc, is_sub=True))
         for b in bullets:
             story.append(Paragraph(f"• {b}", bullet_style))
-        story.append(Spacer(1, 1.5))
+        story.append(Spacer(1, 2.0))
 
     # Education
     story.extend(section_header("Education"))
@@ -289,79 +327,6 @@ def build_pdf(output_path: Path) -> None:
         Paragraph(
             "• Focus: Database Systems, Software Engineering, Cloud Architecture, and Systems Analysis.",
             bullet_style,
-        )
-    )
-
-    # Selected Shipped Systems
-    story.extend(section_header("Selected Shipped Systems"))
-    project_groups = [
-        (
-            "Capstone and personal builds",
-            [
-                (
-                    "CMS",
-                    "Laravel, Vue, MySQL, pgvector, MongoDB, Gemini, Docker, Azure, GitHub Actions",
-                    "Enterprise capstone contract platform with microservices; built diagnostic/predictive AI analytics, playbook clause risk checks, and vendor suggestions, plus monorepo setup, PR reviews, CI/CD, and Azure deployment.",
-                ),
-                (
-                    "Talaan",
-                    "Next.js, Supabase, Gemini, Brevo",
-                    "Handwritten ledger photo-to-record app (started at a Meta hackathon on Meta Muse Glimmer, later migrated to Gemini) with inventory, printable restock lists, creditor SMS/email, P&amp;L analytics, hardened auth, and encrypted backups.",
-                ),
-                (
-                    "I-Ligpit",
-                    "Tauri v2, Rust, React 19, TypeScript, Vite, Three.js",
-                    "Offline Windows file organizer that sorts Downloads and Screenshots using PDF text, Windows OCR, SHA-256 duplicate checks, undo, and an interactive 3D mascot.",
-                ),
-            ],
-        ),
-        (
-            "Hackathon builds",
-            [
-                (
-                    "Floodguard",
-                    "Next.js, Supabase, TypeScript, PAGASA API",
-                    "Real-time flood telemetry dashboards, advisories, and offline SOS beaconing for cut-connectivity zones.",
-                ),
-                (
-                    "ReliefChain",
-                    "Next.js, React Native, Supabase, Stellar SDK",
-                    "Blockchain humanitarian aid platform allowing recipient choice via near-zero-fee Stellar disbursements.",
-                ),
-                (
-                    "Memolink",
-                    "React Native, Supabase, Gemini API, NLP",
-                    "AI caregiver companion for seniors featuring conversational chat, medication scheduling, and Memory Lane archiving.",
-                ),
-            ],
-        ),
-        (
-            "Academic and client builds",
-            [
-                (
-                    "LoreForge",
-                    "Laravel, React, MySQL, Gemini API",
-                    "AI narrative RPG engine with structured JSON story branching and relational campaign state management.",
-                ),
-            ],
-        ),
-    ]
-    for group_name, entries in project_groups:
-        story.append(Paragraph(group_name, group_style))
-        for title, stack, desc in entries:
-            story.append(Paragraph(f"• <b>{title}</b> (<i>{stack}</i>): {desc}", item_style))
-    story.append(
-        Paragraph(
-            "• <b>AiGO</b> (<i>Laravel, React, MSSQL</i>): AI-driven itinerary and travel budgeting platform. "
-            "<b>MareKwenta POS</b> (<i>C#, SQLite, WinForms</i>): Point-of-sale and raw-ingredient inventory system.",
-            item_style,
-        )
-    )
-    story.append(
-        Paragraph(
-            "• <b>Cyperus</b> (<i>Next.js, PostgreSQL, Tailwind CSS</i>): AI-powered adaptive e-commerce marketplace. "
-            "<b>TrustMart</b> (<i>Next.js, PostgreSQL, Node.js</i>): Security-first AI e-commerce platform. (Client commissions)",
-            item_style,
         )
     )
 
@@ -390,7 +355,7 @@ def build_pdf(output_path: Path) -> None:
 
     story.append(
         Paragraph(
-            'Full project case studies and verified certificates: <a href="https://yaje-portfolio.vercel.app" color="#B84A0A">yaje-portfolio.vercel.app</a>',
+            'Full archive of 11 shipped systems and verified certificates: <a href="https://yaje-portfolio.vercel.app" color="#B84A0A">yaje-portfolio.vercel.app</a>',
             footer_style,
         )
     )
